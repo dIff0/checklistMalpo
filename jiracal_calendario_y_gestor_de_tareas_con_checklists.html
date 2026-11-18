@@ -1,0 +1,1948 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JiraCal — Calendario y Gestor de Tareas con Checklists</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      background-color: #F4F5F7;
+      color: #172B4D;
+      overflow-x: hidden;
+    }
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4F5F7;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C1C7D0;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8993A4;
+    }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+    .day-cell {
+      min-height: 128px;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .day-cell.drag-over {
+      background-color: #DEEBFF !important;
+      outline: 2px dashed #0052CC;
+      outline-offset: -2px;
+    }
+    .task-pill {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+      cursor: pointer;
+    }
+    .task-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px -2px rgba(9, 30, 66, 0.18), 0 0 1px rgba(9, 30, 66, 0.31);
+    }
+    .task-pill:active {
+      cursor: grabbing;
+    }
+    .checkbox-custom {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid #DFE1E6;
+      border-radius: 4px;
+      background-color: #FAFBFC;
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .checkbox-custom:hover {
+      border-color: #0052CC;
+      background-color: #EBECF0;
+    }
+    .checkbox-custom:checked {
+      background-color: #0052CC;
+      border-color: #0052CC;
+    }
+    .checkbox-custom:checked::before {
+      content: "";
+      width: 10px;
+      height: 6px;
+      border-left: 2px solid #FFFFFF;
+      border-bottom: 2px solid #FFFFFF;
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+    .drawer-backdrop {
+      background-color: rgba(9, 30, 66, 0.54);
+      backdrop-filter: blur(2px);
+    }
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0.5; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .animate-drawer {
+      animation: slideInRight 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeInScale {
+      from { transform: scale(0.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .animate-modal {
+      animation: fadeInScale 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- TOP NAVIGATION BAR (JIRA STYLE) -->
+  <header class="bg-white border-b border-[#DFE1E6] sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand + Project Name -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-[#0052CC] flex items-center justify-center text-white shadow-sm flex-shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M11.53 2c0 2.4 1.97 4.35 4.35 4.35h1.78v1.7c0 2.4 1.94 4.34 4.34 4.35V2.84a.84.84 0 0 0-.84-.84h-9.63ZM6.77 6.8a4.36 4.36 0 0 0 4.34 4.34h1.8v1.72a4.36 4.36 0 0 0 4.34 4.34V7.63a.84.84 0 0 0-.83-.83H6.77ZM2 11.6c0 2.4 1.95 4.34 4.35 4.35h1.78v1.72c.01 2.39 1.95 4.34 4.34 4.34v-9.57a.84.84 0 0 0-.84-.84H2Z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#5E6C84]">Espacio de Trabajo Jira</span>
+            <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#DEEBFF] text-[#0747A6]">ACTIVO</span>
+          </div>
+          <h1 class="text-base sm:text-lg font-bold text-[#172B4D] truncate">Calendario &amp; Checklists de Proyecto</h1>
+        </div>
+      </div>
+
+      <!-- Search + View Switcher + Create Button -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Search input -->
+        <div class="relative hidden md:block w-64">
+          <svg class="w-4 h-4 text-[#5E6C84] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Buscar tarea, clave (PROY-1) o subtarea..."
+            class="w-full pl-9 pr-7 py-1.5 text-sm bg-[#F4F5F7] hover:bg-[#EBECF0] focus:bg-white border border-[#DFE1E6] focus:border-[#4C9AFF] rounded-md outline-none transition"
+          />
+          <button id="clearSearchBtn" title="Limpiar búsqueda" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-[#5E6C84] hover:text-[#172B4D]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- View Mode Tabs -->
+        <div class="inline-flex rounded-md bg-[#F4F5F7] p-0.5 border border-[#DFE1E6]">
+          <button id="viewMonthBtn" class="px-2.5 py-1 text-xs sm:text-sm font-medium rounded bg-white text-[#0052CC] shadow-sm transition">
+            Mes
+          </button>
+          <button id="viewWeekBtn" class="px-2.5 py-1 text-xs sm:text-sm font-medium rounded text-[#42526E] hover:text-[#172B4D] transition">
+            Semana
+          </button>
+          <button id="viewBoardBtn" class="px-2.5 py-1 text-xs sm:text-sm font-medium rounded text-[#42526E] hover:text-[#172B4D] transition">
+            Lista / Tablero
+          </button>
+        </div>
+
+        <!-- Card Color Style Toggle -->
+        <button
+          id="toggleColorStyleBtn"
+          title="Cambiar estilo visual del color en las tarjetas (Sólido vs Borde/Tinte)"
+          class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#42526E] bg-[#F4F5F7] hover:bg-[#EBECF0] border border-[#DFE1E6] rounded-md transition"
+        >
+          <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-[#0052CC] to-[#00875A]"></span>
+          <span id="colorStyleLabel">Estilo: Tinte</span>
+        </button>
+
+        <!-- Primary CTA: Create Task -->
+        <button
+          id="openCreateModalBtn"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold bg-[#0052CC] hover:bg-[#0747A6] text-white shadow-sm transition active:scale-[0.99]"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          <span>Crear tarea</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="max-w-[1600px] w-full mx-auto flex-1 flex flex-col lg:flex-row gap-4 p-3 sm:p-5">
+
+    <!-- LEFT SIDEBAR: FILTERS, COLOR LEGEND & SPRINT STATS -->
+    <aside class="w-full lg:w-72 flex-shrink-0 flex flex-col gap-4">
+      <!-- Quick Summary Card -->
+      <div class="bg-white rounded-lg border border-[#DFE1E6] p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[#5E6C84]">Progreso General</h2>
+          <span id="globalProgressBadge" class="text-xs font-bold text-[#0052CC] bg-[#DEEBFF] px-2 py-0.5 rounded">0%</span>
+        </div>
+        <div class="w-full h-2 bg-[#EBECF0] rounded-full overflow-hidden mb-3">
+          <div id="globalProgressBar" class="h-full bg-[#00875A] transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-[#F4F5F7] rounded p-2">
+            <div id="statTotalTasks" class="text-base font-bold text-[#172B4D]">0</div>
+            <div class="text-[11px] text-[#5E6C84]">Tareas</div>
+          </div>
+          <div class="bg-[#E3FCEF] rounded p-2">
+            <div id="statDoneTasks" class="text-base font-bold text-[#006644]">0</div>
+            <div class="text-[11px] text-[#006644]">Listas</div>
+          </div>
+          <div class="bg-[#DEEBFF] rounded p-2">
+            <div id="statChecklistRatio" class="text-base font-bold text-[#0747A6]">0/0</div>
+            <div class="text-[11px] text-[#0747A6]">Subtareas</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Color Legend / Differentiator Filter -->
+      <div class="bg-white rounded-lg border border-[#DFE1E6] p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[#5E6C84]">Colores / Categorías</h2>
+          <button id="resetColorFilterBtn" class="text-xs text-[#0052CC] hover:underline hidden">Ver todos</button>
+        </div>
+        <p class="text-xs text-[#5E6C84] mb-3">Filtra tus tareas por su color asignado o haz clic en una tarea para cambiar su color.</p>
+        <div id="colorFilterList" class="flex flex-col gap-1.5">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Status Filter & Pending Checklists -->
+      <div class="bg-white rounded-lg border border-[#DFE1E6] p-4 shadow-sm flex-1 flex flex-col justify-between gap-4">
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[#5E6C84] mb-2.5">Filtrar por Estado</h2>
+          <div class="grid grid-cols-2 gap-1.5" id="statusFilterGroup">
+            <button data-status="ALL" class="status-filter-btn px-2.5 py-1.5 rounded text-xs font-semibold bg-[#DEEBFF] text-[#0052CC] border border-[#4C9AFF] text-left truncate">
+              Todos los estados
+            </button>
+            <button data-status="TODO" class="status-filter-btn px-2.5 py-1.5 rounded text-xs font-medium bg-[#F4F5F7] text-[#42526E] hover:bg-[#EBECF0] border border-transparent text-left truncate">
+              Por hacer
+            </button>
+            <button data-status="IN_PROGRESS" class="status-filter-btn px-2.5 py-1.5 rounded text-xs font-medium bg-[#F4F5F7] text-[#42526E] hover:bg-[#EBECF0] border border-transparent text-left truncate">
+              En curso
+            </button>
+            <button data-status="DONE" class="status-filter-btn px-2.5 py-1.5 rounded text-xs font-medium bg-[#F4F5F7] text-[#42526E] hover:bg-[#EBECF0] border border-transparent text-left truncate">
+              Completado
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Search -->
+        <div class="md:hidden">
+          <label class="text-xs font-bold uppercase tracking-wider text-[#5E6C84] block mb-1">Buscar</label>
+          <input
+            id="mobileSearchInput"
+            type="text"
+            placeholder="Buscar tarea o subtarea..."
+            class="w-full px-3 py-1.5 text-sm bg-[#F4F5F7] border border-[#DFE1E6] rounded-md outline-none"
+          />
+        </div>
+
+        <!-- Workspace Actions -->
+        <div class="pt-3 border-t border-[#DFE1E6] flex items-center justify-between gap-2">
+          <button
+            id="resetDemoDataBtn"
+            class="text-xs font-medium text-[#42526E] hover:text-[#0052CC] transition flex items-center gap-1"
+            title="Restaurar las tareas de demostración iniciales"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            <span>Restaurar ejemplo</span>
+          </button>
+          <span class="text-[11px] text-[#7A869A]">Arrastra para mover fecha</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CALENDAR / BOARD CONTAINER -->
+    <main class="flex-1 bg-white rounded-lg border border-[#DFE1E6] shadow-sm flex flex-col overflow-hidden min-w-0">
+
+      <!-- Calendar Toolbar -->
+      <div class="px-4 py-3 border-b border-[#DFE1E6] flex flex-wrap items-center justify-between gap-3 bg-[#FAFBFC]">
+        <div class="flex items-center gap-2">
+          <button
+            id="prevPeriodBtn"
+            class="p-1.5 rounded hover:bg-[#EBECF0] text-[#42526E] border border-[#DFE1E6] bg-white transition"
+            title="Periodo anterior"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button
+            id="todayBtn"
+            class="px-3 py-1 rounded text-xs sm:text-sm font-semibold text-[#42526E] hover:text-[#172B4D] hover:bg-[#EBECF0] border border-[#DFE1E6] bg-white transition"
+          >
+            Hoy
+          </button>
+          <button
+            id="nextPeriodBtn"
+            class="p-1.5 rounded hover:bg-[#EBECF0] text-[#42526E] border border-[#DFE1E6] bg-white transition"
+            title="Periodo siguiente"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <h2 id="currentPeriodLabel" class="text-base sm:text-lg font-bold text-[#172B4D] ml-1 capitalize">
+            Octubre 2026
+          </h2>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs text-[#5E6C84]">
+          <span class="hidden sm:inline-flex items-center gap-1 bg-[#DEEBFF] text-[#0747A6] px-2.5 py-1 rounded-full font-medium">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Haz clic en cualquier tarea para abrir su Checklist
+          </span>
+        </div>
+      </div>
+
+      <!-- CALENDAR VIEW (MONTH / WEEK) -->
+      <div id="calendarViewContainer" class="flex-1 flex flex-col">
+        <!-- Days of Week Header -->
+        <div class="calendar-grid border-b border-[#DFE1E6] bg-[#F4F5F7] text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#5E6C84]">
+          <div class="py-2.5 px-2 text-center border-r border-[#DFE1E6]">Lun</div>
+          <div class="py-2.5 px-2 text-center border-r border-[#DFE1E6]">Mar</div>
+          <div class="py-2.5 px-2 text-center border-r border-[#DFE1E6]">Mié</div>
+          <div class="py-2.5 px-2 text-center border-r border-[#DFE1E6]">Jue</div>
+          <div class="py-2.5 px-2 text-center border-r border-[#DFE1E6]">Vie</div>
+          <div class="py-2.5 px-2 text-center border-r border-[#DFE1E6] text-[#0052CC]">Sáb</div>
+          <div class="py-2.5 px-2 text-center text-[#0052CC]">Dom</div>
+        </div>
+
+        <!-- Calendar Days Grid -->
+        <div id="calendarGrid" class="calendar-grid flex-1 bg-[#DFE1E6] gap-[1px]">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- BOARD / LIST VIEW (JIRA KANBAN + CHECKLIST OVERVIEW) -->
+      <div id="boardViewContainer" class="hidden flex-1 p-4 bg-[#F4F5F7] overflow-y-auto">
+        <div id="boardColumns" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- JIRA ISSUE DETAIL DRAWER (OPENS WHEN SELECTING A TASK) -->
+  <div id="taskDetailBackdrop" class="fixed inset-0 z-40 drawer-backdrop hidden flex justify-end">
+    <div
+      id="taskDetailDrawer"
+      class="w-full max-w-2xl bg-white h-full shadow-2xl border-l border-[#DFE1E6] flex flex-col justify-between overflow-hidden animate-drawer"
+    >
+      <!-- Top Issue Bar (Breadcrumb, Key, Color Pill, Actions) -->
+      <div class="px-5 py-3.5 border-b border-[#DFE1E6] flex items-center justify-between gap-2 bg-[#FAFBFC]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- Jira Task Icon -->
+          <span id="detailColorDot" class="w-4 h-4 rounded flex items-center justify-center text-white text-[10px] font-bold shadow-sm flex-shrink-0">
+            ✓
+          </span>
+          <span id="detailTaskKey" class="text-xs font-bold tracking-wide text-[#5E6C84] font-mono">JIRA-101</span>
+          <span class="text-[#C1C7D0]">/</span>
+          <span id="detailCategoryBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full">Desarrollo</span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button
+            id="deleteTaskBtn"
+            class="px-2.5 py-1.5 rounded text-xs font-medium text-[#DE350B] hover:bg-[#FFEBE6] transition flex items-center gap-1"
+            title="Eliminar esta tarea"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+            <span class="hidden sm:inline">Eliminar</span>
+          </button>
+          <button
+            id="closeDetailDrawerBtn"
+            class="p-1.5 rounded hover:bg-[#EBECF0] text-[#42526E] transition"
+            title="Cerrar panel (Esc)"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Issue Content -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-6">
+        <!-- Title + Quick Status Row -->
+        <div class="space-y-3">
+          <div>
+            <label for="detailTitleInput" class="block text-[11px] font-bold uppercase tracking-wider text-[#5E6C84] mb-1">
+              Título de la tarea
+            </label>
+            <input
+              id="detailTitleInput"
+              type="text"
+              class="w-full text-lg sm:text-xl font-bold text-[#172B4D] bg-transparent hover:bg-[#F4F5F7] focus:bg-white px-2.5 py-1.5 -mx-2.5 rounded border border-transparent focus:border-[#4C9AFF] outline-none transition"
+            />
+          </div>
+
+          <!-- Status, Date & Priority Controls (Jira Bar) -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <!-- Status Selector -->
+            <div>
+              <label for="detailStatusSelect" class="block text-[10px] font-bold uppercase text-[#5E6C84] mb-1">Estado</label>
+              <select
+                id="detailStatusSelect"
+                class="text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded border border-[#DFE1E6] cursor-pointer outline-none focus:border-[#4C9AFF] transition"
+              >
+                <option value="TODO">POR HACER</option>
+                <option value="IN_PROGRESS">EN CURSO</option>
+                <option value="DONE">COMPLETADO</option>
+              </select>
+            </div>
+
+            <!-- Date Selector -->
+            <div>
+              <label for="detailDateInput" class="block text-[10px] font-bold uppercase text-[#5E6C84] mb-1">Fecha asignada</label>
+              <input
+                id="detailDateInput"
+                type="date"
+                class="text-xs font-semibold text-[#172B4D] bg-[#F4F5F7] hover:bg-[#EBECF0] px-2.5 py-1.5 rounded border border-[#DFE1E6] outline-none focus:border-[#4C9AFF]"
+              />
+            </div>
+
+            <!-- Priority Selector -->
+            <div>
+              <label for="detailPrioritySelect" class="block text-[10px] font-bold uppercase text-[#5E6C84] mb-1">Prioridad</label>
+              <select
+                id="detailPrioritySelect"
+                class="text-xs font-semibold text-[#172B4D] bg-[#F4F5F7] hover:bg-[#EBECF0] px-2.5 py-1.5 rounded border border-[#DFE1E6] outline-none focus:border-[#4C9AFF]"
+              >
+                <option value="HIGH">🔴 Alta</option>
+                <option value="MEDIUM">🟠 Media</option>
+                <option value="LOW">🔵 Baja</option>
+              </select>
+            </div>
+
+            <!-- Assignee Input -->
+            <div class="flex-1 min-w-[130px]">
+              <label for="detailAssigneeInput" class="block text-[10px] font-bold uppercase text-[#5E6C84] mb-1">Responsable</label>
+              <input
+                id="detailAssigneeInput"
+                type="text"
+                placeholder="Ej. Ana Morales"
+                class="w-full text-xs font-medium text-[#172B4D] bg-[#F4F5F7] hover:bg-[#EBECF0] focus:bg-white px-2.5 py-1.5 rounded border border-[#DFE1E6] outline-none focus:border-[#4C9AFF]"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- COLOR & CATEGORY DIFFERENTIATOR PICKER -->
+        <div class="bg-[#FAFBFC] rounded-lg p-3.5 border border-[#DFE1E6]">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+            <label class="text-xs font-bold uppercase tracking-wider text-[#5E6C84]">
+              Color diferenciador y Etiqueta
+            </label>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs text-[#5E6C84]">Etiqueta:</span>
+              <input
+                id="detailColorTagInput"
+                type="text"
+                placeholder="Ej. Backend, Urgente..."
+                class="text-xs font-semibold px-2 py-1 rounded border border-[#DFE1E6] bg-white text-[#172B4D] w-36 outline-none focus:border-[#4C9AFF]"
+              />
+            </div>
+          </div>
+          <div id="detailColorPalette" class="grid grid-cols-4 sm:grid-cols-8 gap-2">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- CHECKLIST SECTION (CORE REQUIREMENT) -->
+        <div class="bg-white rounded-lg border-2 border-[#DFE1E6] p-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-[#0052CC]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+              </svg>
+              <h3 class="text-sm font-bold text-[#172B4D]">Checklist de Actividades (Qué se tiene que hacer)</h3>
+              <span id="detailChecklistCountBadge" class="text-xs font-bold px-2 py-0.5 rounded bg-[#DEEBFF] text-[#0747A6]">0/0</span>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs">
+              <button
+                id="markAllChecklistBtn"
+                class="text-[#0052CC] hover:underline font-medium"
+                title="Marcar todas las subtareas como realizadas"
+              >
+                Marcar todo
+              </button>
+              <span class="text-[#C1C7D0]">•</span>
+              <button
+                id="unmarkAllChecklistBtn"
+                class="text-[#5E6C84] hover:text-[#172B4D] hover:underline font-medium"
+                title="Desmarcar todas las subtareas"
+              >
+                Reiniciar
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Bar with percentage -->
+          <div class="flex items-center gap-3 mb-4">
+            <span id="detailChecklistPercent" class="text-xs font-bold text-[#42526E] w-9">0%</span>
+            <div class="flex-1 h-2.5 bg-[#EBECF0] rounded-full overflow-hidden">
+              <div id="detailChecklistProgressBar" class="h-full bg-[#0052CC] transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Checklist Items Container -->
+          <div id="detailChecklistItems" class="space-y-1.5 mb-4 max-h-72 overflow-y-auto pr-1">
+            <!-- Dynamically populated checklist rows -->
+          </div>
+
+          <!-- Add New Checklist Item Form -->
+          <form id="addChecklistItemForm" class="flex items-center gap-2 pt-2 border-t border-[#EBECF0]">
+            <input
+              id="newChecklistItemInput"
+              type="text"
+              placeholder="+ Agregar un paso o actividad al checklist y presiona Enter..."
+              class="flex-1 text-sm px-3 py-2 rounded-md bg-[#F4F5F7] focus:bg-white border border-[#DFE1E6] focus:border-[#4C9AFF] outline-none transition"
+            />
+            <button
+              type="submit"
+              class="px-3.5 py-2 rounded-md text-xs font-semibold bg-[#0052CC] hover:bg-[#0747A6] text-white transition flex-shrink-0"
+            >
+              Añadir ítem
+            </button>
+          </form>
+        </div>
+
+        <!-- DESCRIPTION / NOTES SECTION -->
+        <div>
+          <label for="detailDescriptionInput" class="block text-xs font-bold uppercase tracking-wider text-[#5E6C84] mb-1.5">
+            Descripción y Notas de la Tarea
+          </label>
+          <textarea
+            id="detailDescriptionInput"
+            rows="3"
+            placeholder="Añade criterios de aceptación, enlaces o detalles adicionales sobre esta tarea..."
+            class="w-full text-sm text-[#172B4D] bg-[#FAFBFC] focus:bg-white p-3 rounded-lg border border-[#DFE1E6] focus:border-[#4C9AFF] outline-none transition"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Drawer Footer -->
+      <div class="px-5 py-3 border-t border-[#DFE1E6] bg-[#FAFBFC] flex items-center justify-between text-xs text-[#5E6C84]">
+        <span id="detailSaveIndicator" class="flex items-center gap-1.5 text-[#006644] font-medium">
+          <span class="w-2 h-2 rounded-full bg-[#00875A]"></span>
+          Todos los cambios se guardan automáticamente
+        </span>
+        <button
+          id="doneDetailBtn"
+          class="px-4 py-1.5 rounded-md font-semibold bg-[#0052CC] hover:bg-[#0747A6] text-white transition"
+        >
+          Listo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE NEW TASK MODAL -->
+  <div id="createTaskBackdrop" class="fixed inset-0 z-50 drawer-backdrop hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl border border-[#DFE1E6] shadow-2xl w-full max-w-lg overflow-hidden animate-modal">
+      <div class="px-5 py-4 border-b border-[#DFE1E6] flex items-center justify-between bg-[#FAFBFC]">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded bg-[#0052CC] text-white flex items-center justify-center text-xs font-bold">+</span>
+          <h3 class="text-base font-bold text-[#172B4D]">Crear Nueva Tarea en el Calendario</h3>
+        </div>
+        <button id="closeCreateModalBtn" class="p-1 rounded hover:bg-[#EBECF0] text-[#42526E]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="createTaskForm" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+        <div>
+          <label for="createTitleInput" class="block text-xs font-bold uppercase text-[#5E6C84] mb-1">Título de la tarea *</label>
+          <input
+            id="createTitleInput"
+            type="text"
+            required
+            placeholder="Ej. Desplegar API de pagos v2.4"
+            class="w-full px-3 py-2 text-sm rounded-md border border-[#DFE1E6] focus:border-[#4C9AFF] outline-none"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="createDateInput" class="block text-xs font-bold uppercase text-[#5E6C84] mb-1">Fecha *</label>
+            <input
+              id="createDateInput"
+              type="date"
+              required
+              class="w-full px-2.5 py-2 text-xs font-semibold rounded-md border border-[#DFE1E6] focus:border-[#4C9AFF] outline-none"
+            />
+          </div>
+          <div>
+            <label for="createPrioritySelect" class="block text-xs font-bold uppercase text-[#5E6C84] mb-1">Prioridad</label>
+            <select
+              id="createPrioritySelect"
+              class="w-full px-2.5 py-2 text-xs font-semibold rounded-md border border-[#DFE1E6] focus:border-[#4C9AFF] outline-none bg-white"
+            >
+              <option value="HIGH">🔴 Alta</option>
+              <option value="MEDIUM" selected>🟠 Media</option>
+              <option value="LOW">🔵 Baja</option>
+            </select>
+          </div>
+          <div>
+            <label for="createAssigneeInput" class="block text-xs font-bold uppercase text-[#5E6C84] mb-1">Responsable</label>
+            <input
+              id="createAssigneeInput"
+              type="text"
+              placeholder="Ej. Carlos R."
+              class="w-full px-2.5 py-2 text-xs rounded-md border border-[#DFE1E6] focus:border-[#4C9AFF] outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Color Picker for New Task -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-bold uppercase text-[#5E6C84]">Color para diferenciar la tarea</label>
+            <input
+              id="createColorTagInput"
+              type="text"
+              placeholder="Nombre de categoría (ej. Desarrollo)"
+              class="text-xs px-2 py-1 rounded border border-[#DFE1E6] w-44 outline-none focus:border-[#4C9AFF]"
+            />
+          </div>
+          <div id="createColorPalette" class="grid grid-cols-4 sm:grid-cols-8 gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Initial Checklist Items -->
+        <div>
+          <label class="block text-xs font-bold uppercase text-[#5E6C84] mb-1">
+            Checklist inicial (Qué se tiene que hacer)
+          </label>
+          <div class="flex gap-2 mb-2">
+            <input
+              id="createChecklistDraftInput"
+              type="text"
+              placeholder="Escribe un paso y pulsa '+' o Enter..."
+              class="flex-1 px-3 py-1.5 text-xs rounded-md border border-[#DFE1E6] focus:border-[#4C9AFF] outline-none"
+            />
+            <button
+              type="button"
+              id="addDraftChecklistBtn"
+              class="px-3 py-1.5 rounded-md text-xs font-semibold bg-[#EBECF0] hover:bg-[#DFE1E6] text-[#172B4D] transition"
+            >
+              + Agregar paso
+            </button>
+          </div>
+          <div id="createDraftChecklistContainer" class="space-y-1 max-h-32 overflow-y-auto bg-[#FAFBFC] p-2 rounded border border-[#DFE1E6]">
+            <!-- Draft items rendered here -->
+          </div>
+        </div>
+
+        <div>
+          <label for="createDescInput" class="block text-xs font-bold uppercase text-[#5E6C84] mb-1">Descripción (Opcional)</label>
+          <textarea
+            id="createDescInput"
+            rows="2"
+            placeholder="Detalles adicionales o notas..."
+            class="w-full px-3 py-2 text-xs rounded-md border border-[#DFE1E6] focus:border-[#4C9AFF] outline-none"
+          ></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-[#DFE1E6] flex items-center justify-end gap-2">
+          <button
+            type="button"
+            id="cancelCreateModalBtn"
+            class="px-4 py-2 rounded-md text-xs font-semibold text-[#42526E] hover:bg-[#EBECF0] transition"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-md text-xs font-semibold bg-[#0052CC] hover:bg-[#0747A6] text-white shadow-sm transition"
+          >
+            Crear tarea en calendario
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div
+    id="toastContainer"
+    class="fixed bottom-4 right-4 z-50 pointer-events-none flex flex-col gap-2"
+  ></div>
+
+  <script>
+    // ============================================================================
+    // 1. PALETA DE COLORES ESTILO JIRA (CON ETIQUETAS POR DEFECTO)
+    // ============================================================================
+    const JIRA_COLORS = [
+      { id: 'blue',   hex: '#0052CC', bgTint: '#DEEBFF', textDark: '#0747A6', defaultLabel: 'Desarrollo / Core' },
+      { id: 'purple', hex: '#6554C0', bgTint: '#EAE6FF', textDark: '#403294', defaultLabel: 'Diseño UI/UX' },
+      { id: 'green',  hex: '#00875A', bgTint: '#E3FCEF', textDark: '#006644', defaultLabel: 'QA & Lanzamiento' },
+      { id: 'amber',  hex: '#FF8B00', bgTint: '#FFF0B3', textDark: '#974F0C', defaultLabel: 'Infraestructura' },
+      { id: 'red',    hex: '#DE350B', bgTint: '#FFEBE6', textDark: '#BF2600', defaultLabel: 'Bug / Urgente' },
+      { id: 'teal',   hex: '#00A3BF', bgTint: '#E6FCFF', textDark: '#0065FF', defaultLabel: 'Documentación' },
+      { id: 'magenta',hex: '#CD519D', bgTint: '#FFECF8', textDark: '#943D73', defaultLabel: 'Marketing / Cliente' },
+      { id: 'slate',  hex: '#42526E', bgTint: '#EBECF0', textDark: '#172B4D', defaultLabel: 'Operaciones' }
+    ];
+
+    const STATUS_META = {
+      TODO:        { label: 'POR HACER',  bg: '#DFE1E6', text: '#42526E' },
+      IN_PROGRESS: { label: 'EN CURSO',   bg: '#DEEBFF', text: '#0052CC' },
+      DONE:        { label: 'COMPLETADO', bg: '#E3FCEF', text: '#006644' }
+    };
+
+    const PRIORITY_META = {
+      HIGH:   { label: 'Alta',  badge: '🔴' },
+      MEDIUM: { label: 'Media', badge: '🟠' },
+      LOW:    { label: 'Baja',  badge: '🔵' }
+    };
+
+    // ============================================================================
+    // 2. DATOS DE DEMOSTRACIÓN INICIALES (OCTUBRE 2026)
+    // ============================================================================
+    function getInitialDemoTasks() {
+      return [
+        {
+          id: 't-101',
+          key: 'JIRA-101',
+          title: 'Arquitectura de Autenticación OAuth 2.0 y Roles',
+          date: '2026-10-15',
+          colorId: 'blue',
+          categoryLabel: 'Desarrollo / Core',
+          status: 'DONE',
+          priority: 'HIGH',
+          assignee: 'Martín Vega',
+          description: 'Configurar el flujo de inicio de sesión seguro con tokens JWT y permisos por rol para el panel de administración.',
+          checklist: [
+            { id: 'c-1', text: 'Definir esquema de permisos en base de datos', done: true },
+            { id: 'c-2', text: 'Implementar endpoint /auth/login y refresh token', done: true },
+            { id: 'c-3', text: 'Añadir middleware de validación de sesiones', done: true },
+            { id: 'c-4', text: 'Ejecutar pruebas unitarias de seguridad', done: true }
+          ]
+        },
+        {
+          id: 't-102',
+          key: 'JIRA-102',
+          title: 'Diseño de Prototipo del Nuevo Panel de Métricas',
+          date: '2026-10-19',
+          colorId: 'purple',
+          categoryLabel: 'Diseño UI/UX',
+          status: 'IN_PROGRESS',
+          priority: 'MEDIUM',
+          assignee: 'Sofía Rojas',
+          description: 'Crear vistas interactivas en alta fidelidad siguiendo el sistema de diseño Atlassian.',
+          checklist: [
+            { id: 'c-5', text: 'Bocetar wireframes de tarjetas KPI y filtros', done: true },
+            { id: 'c-6', text: 'Definir paleta de colores accesible (WCAG AA)', done: true },
+            { id: 'c-7', text: 'Validar flujo interactivo con el equipo de producto', done: false },
+            { id: 'c-8', text: 'Exportar componentes y guía de estilos para frontend', done: false }
+          ]
+        },
+        {
+          id: 't-103',
+          key: 'JIRA-103',
+          title: 'Corregir Desfase Horario en Notificaciones Push',
+          date: '2026-10-20',
+          colorId: 'red',
+          categoryLabel: 'Bug / Urgente',
+          status: 'IN_PROGRESS',
+          priority: 'HIGH',
+          assignee: 'Diego Fuentes',
+          description: 'Los recordatorios programados se enviaban con 3 horas de diferencia en cuentas de Chile y Argentina.',
+          checklist: [
+            { id: 'c-9',  text: 'Reproducir el error con zona horaria America/Santiago', done: true },
+            { id: 'c-10', text: 'Normalizar marcas de tiempo en UTC al guardar en BD', done: true },
+            { id: 'c-11', text: 'Verificar conversión local en el cliente web', done: false },
+            { id: 'c-12', text: 'Desplegar hotfix en entorno de staging', done: false }
+          ]
+        },
+        {
+          id: 't-104',
+          key: 'JIRA-104',
+          title: 'Integración de Pasarela de Pagos y Webhooks',
+          date: '2026-10-20',
+          colorId: 'blue',
+          categoryLabel: 'Desarrollo / Core',
+          status: 'TODO',
+          priority: 'HIGH',
+          assignee: 'Ana Morales',
+          description: 'Conectar eventos de confirmación de cobro y generación automática de comprobantes PDF.',
+          checklist: [
+            { id: 'c-13', text: 'Configurar llaves de API en variables de entorno', done: true },
+            { id: 'c-14', text: 'Crear receptor de webhook con verificación de firma', done: false },
+            { id: 'c-15', text: 'Actualizar estado de suscripción al recibir pago exitoso', done: false },
+            { id: 'c-16', text: 'Manejar reintentos automáticos en caso de fallo de red', done: false },
+            { id: 'c-17', text: 'Realizar compra de prueba con tarjeta sandbox', done: false }
+          ]
+        },
+        {
+          id: 't-105',
+          key: 'JIRA-105',
+          title: 'Migración de Cluster de Base de Datos y Backups',
+          date: '2026-10-22',
+          colorId: 'amber',
+          categoryLabel: 'Infraestructura',
+          status: 'TODO',
+          priority: 'HIGH',
+          assignee: 'Carlos Rivas',
+          description: 'Actualizar motor PostgreSQL a la versión 16 con réplica de lectura automatizada.',
+          checklist: [
+            { id: 'c-18', text: 'Generar snapshot completo previo al mantenimiento', done: false },
+            { id: 'c-19', text: 'Aprovisionar instancia réplica y probar latencia', done: false },
+            { id: 'c-20', text: 'Ejecutar script de verificación de índices', done: false },
+            { id: 'c-21', text: 'Configurar alertas de uso de CPU y memoria', done: false }
+          ]
+        },
+        {
+          id: 't-106',
+          key: 'JIRA-106',
+          title: 'Pruebas End-to-End (QA) de Release de Octubre',
+          date: '2026-10-24',
+          colorId: 'green',
+          categoryLabel: 'QA & Lanzamiento',
+          status: 'TODO',
+          priority: 'MEDIUM',
+          assignee: 'Elena Castro',
+          description: 'Ejecutar matriz completa de pruebas de regresión antes del pase a producción.',
+          checklist: [
+            { id: 'c-22', text: 'Probar creación y edición de tareas en escritorio y móvil', done: false },
+            { id: 'c-23', text: 'Validar cálculo porcentual de los checklists', done: false },
+            { id: 'c-24', text: 'Verificar filtros por color y estado en tiempo real', done: false },
+            { id: 'c-25', text: 'Aprobar acta de salida a producción (Sign-off)', done: false }
+          ]
+        },
+        {
+          id: 't-107',
+          key: 'JIRA-107',
+          title: 'Documentación de API Pública para Clientes',
+          date: '2026-10-27',
+          colorId: 'teal',
+          categoryLabel: 'Documentación',
+          status: 'TODO',
+          priority: 'LOW',
+          assignee: 'Martín Vega',
+          description: 'Publicar especificación OpenAPI 3.1 con ejemplos interactivos de peticiones y respuestas.',
+          checklist: [
+            { id: 'c-26', text: 'Redactar guía de autenticación y límites de tasa (Rate Limit)', done: true },
+            { id: 'c-27', text: 'Agregar ejemplos en cURL, Python y JavaScript', done: false },
+            { id: 'c-28', text: 'Publicar portal de documentación actualizado', done: false }
+          ]
+        },
+        {
+          id: 't-108',
+          key: 'JIRA-108',
+          title: 'Campaña y Demo de Lanzamiento con Usuarios Beta',
+          date: '2026-10-29',
+          colorId: 'magenta',
+          categoryLabel: 'Marketing / Cliente',
+          status: 'TODO',
+          priority: 'MEDIUM',
+          assignee: 'Sofía Rojas',
+          description: 'Presentación en vivo de las nuevas funciones del calendario y recolección de feedback.',
+          checklist: [
+            { id: 'c-29', text: 'Preparar entorno de demostración con casos reales', done: false },
+            { id: 'c-30', text: 'Enviar invitaciones y recordatorio a los 40 participantes', done: false },
+            { id: 'c-31', text: 'Compartir encuesta de satisfacción post-sesión', done: false }
+          ]
+        }
+      ];
+    }
+
+    // ============================================================================
+    // 3. ESTADO DE LA APLICACIÓN Y PERSISTENCIA SEGURA
+    // ============================================================================
+    const STORAGE_KEY = 'jiracal_workspace_v1';
+    const TODAY_ISO = '2026-10-20'; // Sincronizado con la fecha actual del contexto
+
+    let state = {
+      tasks: [],
+      nextSeq: 109,
+      currentDate: new Date(2026, 9, 20), // Octubre 2026 (0-indexed month = 9)
+      viewMode: 'MONTH',                  // 'MONTH' | 'WEEK' | 'BOARD'
+      cardColorStyle: 'TINT',             // 'TINT' (borde + fondo suave) | 'SOLID' (bloque de color intenso)
+      filterColorId: 'ALL',
+      filterStatus: 'ALL',
+      searchQuery: '',
+      selectedTaskId: null,
+      createDraftColorId: 'blue',
+      createDraftChecklist: [
+        { id: 'draft-1', text: 'Analizar requerimientos iniciales', done: false },
+        { id: 'draft-2', text: 'Ejecutar implementación principal', done: false },
+        { id: 'draft-3', text: 'Verificar y validar resultado final', done: false }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.tasks) && parsed.tasks.length > 0) {
+            state.tasks = parsed.tasks;
+            state.nextSeq = parsed.nextSeq || 109;
+            state.cardColorStyle = parsed.cardColorStyle || 'TINT';
+            return;
+          }
+        }
+      } catch (e) {
+        // Fallback silencioso en sandbox
+      }
+      state.tasks = getInitialDemoTasks();
+      state.nextSeq = 109;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          tasks: state.tasks,
+          nextSeq: state.nextSeq,
+          cardColorStyle: state.cardColorStyle
+        }));
+      } catch (e) {
+        // Ignorar si localStorage está restringido
+      }
+    }
+
+    function getColorObj(colorId) {
+      return JIRA_COLORS.find(c => c.id === colorId) || JIRA_COLORS[0];
+    }
+
+    function formatIsoDate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const bgClass = type === 'success' ? 'bg-[#006644]' : type === 'danger' ? 'bg-[#DE350B]' : 'bg-[#172B4D]';
+      toast.className = `${bgClass} text-white text-xs font-medium px-3.5 py-2.5 rounded-lg shadow-lg flex items-center gap-2 transition-all duration-200`;
+      toast.innerHTML = `<span>✓</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        setTimeout(() => toast.remove(), 220);
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // ============================================================================
+    // 4. FILTRADO Y CÁLCULO DE MÉTRICAS
+    // ============================================================================
+    function getFilteredTasks() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return state.tasks.filter(t => {
+        if (state.filterColorId !== 'ALL' && t.colorId !== state.filterColorId) return false;
+        if (state.filterStatus !== 'ALL' && t.status !== state.filterStatus) return false;
+        if (q) {
+          const inTitle = t.title.toLowerCase().includes(q);
+          const inKey = t.key.toLowerCase().includes(q);
+          const inCat = (t.categoryLabel || '').toLowerCase().includes(q);
+          const inAssignee = (t.assignee || '').toLowerCase().includes(q);
+          const inChecklist = (t.checklist || []).some(item => item.text.toLowerCase().includes(q));
+          if (!inTitle && !inKey && !inCat && !inAssignee && !inChecklist) return false;
+        }
+        return true;
+      });
+    }
+
+    function getChecklistStats(task) {
+      const list = task.checklist || [];
+      const total = list.length;
+      const done = list.filter(i => i.done).length;
+      const percent = total === 0 ? (task.status === 'DONE' ? 100 : 0) : Math.round((done / total) * 100);
+      return { total, done, percent };
+    }
+
+    // ============================================================================
+    // 5. RENDERIZADO DE ESTADÍSTICAS Y FILTROS LATERALES
+    // ============================================================================
+    function renderSidebar() {
+      // Global metrics
+      const totalTasks = state.tasks.length;
+      const doneTasks = state.tasks.filter(t => t.status === 'DONE').length;
+      let totalCheckItems = 0;
+      let doneCheckItems = 0;
+      state.tasks.forEach(t => {
+        (t.checklist || []).forEach(c => {
+          totalCheckItems++;
+          if (c.done) doneCheckItems++;
+        });
+      });
+
+      const globalPercent = totalCheckItems > 0
+        ? Math.round((doneCheckItems / totalCheckItems) * 100)
+        : (totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0);
+
+      document.getElementById('globalProgressBadge').textContent = `${globalPercent}%`;
+      document.getElementById('globalProgressBar').style.width = `${globalPercent}%`;
+      document.getElementById('statTotalTasks').textContent = totalTasks;
+      document.getElementById('statDoneTasks').textContent = doneTasks;
+      document.getElementById('statChecklistRatio').textContent = `${doneCheckItems}/${totalCheckItems}`;
+
+      // Color filter list
+      const colorListEl = document.getElementById('colorFilterList');
+      colorListEl.innerHTML = '';
+
+      const resetBtn = document.getElementById('resetColorFilterBtn');
+      if (state.filterColorId === 'ALL') {
+        resetBtn.classList.add('hidden');
+      } else {
+        resetBtn.classList.remove('hidden');
+      }
+
+      JIRA_COLORS.forEach(c => {
+        const matchingTasks = state.tasks.filter(t => t.colorId === c.id);
+        const count = matchingTasks.length;
+        // Mostrar la etiqueta personalizada más reciente de ese color o la predeterminada
+        const customLabel = matchingTasks.length > 0 && matchingTasks[0].categoryLabel
+          ? matchingTasks[0].categoryLabel
+          : c.defaultLabel;
+
+        const isSelected = state.filterColorId === c.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs font-medium transition border ${
+          isSelected
+            ? 'bg-[#DEEBFF] text-[#0747A6] border-[#4C9AFF] font-semibold shadow-sm'
+            : 'bg-[#FAFBFC] hover:bg-[#EBECF0] text-[#172B4D] border-transparent'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-3.5 h-3.5 rounded-sm flex-shrink-0 shadow-sm" style="background-color: ${c.hex}"></span>
+            <span class="truncate">${escapeHtml(customLabel)}</span>
+          </div>
+          <span class="text-[11px] font-bold px-1.5 py-0.2 rounded bg-white text-[#5E6C84] border border-[#DFE1E6]">${count}</span>
+        `;
+        btn.addEventListener('click', () => {
+          state.filterColorId = state.filterColorId === c.id ? 'ALL' : c.id;
+          renderAll();
+        });
+        colorListEl.appendChild(btn);
+      });
+
+      // Status filter active styles
+      document.querySelectorAll('.status-filter-btn').forEach(btn => {
+        const st = btn.getAttribute('data-status');
+        if (st === state.filterStatus) {
+          btn.className = 'status-filter-btn px-2.5 py-1.5 rounded text-xs font-semibold bg-[#DEEBFF] text-[#0052CC] border border-[#4C9AFF] text-left truncate';
+        } else {
+          btn.className = 'status-filter-btn px-2.5 py-1.5 rounded text-xs font-medium bg-[#F4F5F7] text-[#42526E] hover:bg-[#EBECF0] border border-transparent text-left truncate';
+        }
+      });
+    }
+
+    // ============================================================================
+    // 6. RENDERIZADO DEL CALENDARIO (MES Y SEMANA)
+    // ============================================================================
+    const MONTH_NAMES_ES = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+
+    function getStartOfWeekMonday(dateObj) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const day = d.getDay(); // 0 = Sun, 1 = Mon, ...
+      const diff = (day === 0 ? -6 : 1) - day;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function renderCalendar() {
+      const gridEl = document.getElementById('calendarGrid');
+      const labelEl = document.getElementById('currentPeriodLabel');
+      gridEl.innerHTML = '';
+
+      const filteredTasks = getFilteredTasks();
+      const tasksByDate = {};
+      filteredTasks.forEach(t => {
+        if (!tasksByDate[t.date]) tasksByDate[t.date] = [];
+        tasksByDate[t.date].push(t);
+      });
+
+      let daysToRender = [];
+      const year = state.currentDate.getFullYear();
+      const month = state.currentDate.getMonth();
+
+      if (state.viewMode === 'MONTH') {
+        labelEl.textContent = `${MONTH_NAMES_ES[month]} ${year}`;
+        const firstDayOfMonth = new Date(year, month, 1);
+        const startGridDate = getStartOfWeekMonday(firstDayOfMonth);
+        // 42 celdas (6 semanas) o 35 celdas según sea necesario
+        for (let i = 0; i < 42; i++) {
+          const cellDate = new Date(startGridDate);
+          cellDate.setDate(startGridDate.getDate() + i);
+          daysToRender.push({
+            dateObj: cellDate,
+            iso: formatIsoDate(cellDate),
+            isCurrentMonth: cellDate.getMonth() === month
+          });
+        }
+        // Si la última fila completa pertenece al mes siguiente, podemos mostrar 35 o 42; 35 si las últimas 7 son de otro mes
+        const lastWeekAllNextMonth = daysToRender.slice(35).every(d => !d.isCurrentMonth);
+        if (lastWeekAllNextMonth) {
+          daysToRender = daysToRender.slice(0, 35);
+        }
+      } else if (state.viewMode === 'WEEK') {
+        const startMonday = getStartOfWeekMonday(state.currentDate);
+        const endSunday = new Date(startMonday);
+        endSunday.setDate(startMonday.getDate() + 6);
+        labelEl.textContent = `Semana del ${startMonday.getDate()} ${MONTH_NAMES_ES[startMonday.getMonth()].slice(0,3)} al ${endSunday.getDate()} ${MONTH_NAMES_ES[endSunday.getMonth()].slice(0,3)} ${endSunday.getFullYear()}`;
+
+        for (let i = 0; i < 7; i++) {
+          const cellDate = new Date(startMonday);
+          cellDate.setDate(startMonday.getDate() + i);
+          daysToRender.push({
+            dateObj: cellDate,
+            iso: formatIsoDate(cellDate),
+            isCurrentMonth: true
+          });
+        }
+      }
+
+      daysToRender.forEach(dayInfo => {
+        const isToday = dayInfo.iso === TODAY_ISO;
+        const dayTasks = tasksByDate[dayInfo.iso] || [];
+
+        const cell = document.createElement('div');
+        cell.className = `day-cell p-1.5 sm:p-2 flex flex-col justify-between group relative ${
+          dayInfo.isCurrentMonth ? 'bg-white' : 'bg-[#F4F5F7]/80 text-[#8993A4]'
+        } ${state.viewMode === 'WEEK' ? 'min-h-[380px]' : 'min-h-[125px]'}`;
+        cell.setAttribute('data-date', dayInfo.iso);
+
+        // Drag & Drop handlers on cell
+        cell.addEventListener('dragover', e => {
+          e.preventDefault();
+          cell.classList.add('drag-over');
+        });
+        cell.addEventListener('dragleave', () => {
+          cell.classList.remove('drag-over');
+        });
+        cell.addEventListener('drop', e => {
+          e.preventDefault();
+          cell.classList.remove('drag-over');
+          const draggedTaskId = e.dataTransfer.getData('text/plain');
+          if (draggedTaskId) {
+            moveTaskToDate(draggedTaskId, dayInfo.iso);
+          }
+        });
+
+        // Cell Header (Day number + Quick Add '+' button)
+        const headerDiv = document.createElement('div');
+        headerDiv.className = 'flex items-center justify-between mb-1.5';
+
+        const dayNumBadge = document.createElement('span');
+        if (isToday) {
+          dayNumBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-[#0052CC] text-white shadow-sm';
+          dayNumBadge.textContent = `Hoy ${dayInfo.dateObj.getDate()}`;
+        } else {
+          dayNumBadge.className = `text-xs font-semibold px-1.5 py-0.5 rounded ${
+            dayInfo.isCurrentMonth ? 'text-[#172B4D]' : 'text-[#8993A4]'
+          }`;
+          dayNumBadge.textContent = dayInfo.dateObj.getDate() === 1
+            ? `${dayInfo.dateObj.getDate()} ${MONTH_NAMES_ES[dayInfo.dateObj.getMonth()].slice(0, 3)}`
+            : dayInfo.dateObj.getDate();
+        }
+
+        const quickAddBtn = document.createElement('button');
+        quickAddBtn.type = 'button';
+        quickAddBtn.title = `Asignar nueva tarea el ${dayInfo.iso}`;
+        quickAddBtn.className = 'opacity-0 group-hover:opacity-100 focus:opacity-100 w-6 h-6 rounded hover:bg-[#DEEBFF] text-[#0052CC] flex items-center justify-center text-sm font-bold transition';
+        quickAddBtn.textContent = '+';
+        quickAddBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          openCreateModal(dayInfo.iso);
+        });
+
+        headerDiv.appendChild(dayNumBadge);
+        headerDiv.appendChild(quickAddBtn);
+        cell.appendChild(headerDiv);
+
+        // Tasks List inside Day Cell
+        const tasksContainer = document.createElement('div');
+        tasksContainer.className = 'space-y-1.5 flex-1';
+
+        dayTasks.forEach(task => {
+          const pill = createTaskPillElement(task);
+          tasksContainer.appendChild(pill);
+        });
+
+        cell.appendChild(tasksContainer);
+
+        // Clicking empty space in cell opens Create Task modal for that date
+        cell.addEventListener('click', e => {
+          if (e.target === cell || e.target === tasksContainer) {
+            openCreateModal(dayInfo.iso);
+          }
+        });
+
+        gridEl.appendChild(cell);
+      });
+    }
+
+    function createTaskPillElement(task) {
+      const color = getColorObj(task.colorId);
+      const stats = getChecklistStats(task);
+      const isDone = task.status === 'DONE';
+      const isSolid = state.cardColorStyle === 'SOLID';
+
+      const pill = document.createElement('div');
+      pill.draggable = true;
+      pill.className = 'task-pill rounded-md p-1.5 text-xs select-none relative overflow-hidden';
+
+      if (isSolid) {
+        pill.style.backgroundColor = color.hex;
+        pill.style.color = '#FFFFFF';
+        pill.style.border = `1px solid ${color.hex}`;
+      } else {
+        pill.style.backgroundColor = color.bgTint;
+        pill.style.color = '#172B4D';
+        pill.style.borderLeft = `4px solid ${color.hex}`;
+        pill.style.borderTop = '1px solid rgba(9, 30, 66, 0.08)';
+        pill.style.borderRight = '1px solid rgba(9, 30, 66, 0.08)';
+        pill.style.borderBottom = '1px solid rgba(9, 30, 66, 0.08)';
+      }
+
+      if (isDone) {
+        pill.style.opacity = '0.78';
+      }
+
+      const checklistBadgeColor = isSolid
+        ? 'bg-black/20 text-white'
+        : (stats.total > 0 && stats.done === stats.total
+            ? 'bg-[#00875A] text-white'
+            : 'bg-white/90 text-[#42526E] border border-[#DFE1E6]');
+
+      pill.innerHTML = `
+        <div class="flex items-center justify-between gap-1 mb-0.5">
+          <span class="font-mono text-[10px] font-bold ${isSolid ? 'text-white/90' : 'text-[#5E6C84]'} truncate">
+            ${escapeHtml(task.key)}
+          </span>
+          <div class="flex items-center gap-1 flex-shrink-0">
+            <span class="text-[10px]" title="Prioridad ${PRIORITY_META[task.priority]?.label || 'Media'}">
+              ${PRIORITY_META[task.priority]?.badge || '🟠'}
+            </span>
+            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[10px] font-bold ${checklistBadgeColor}" title="Progreso del Checklist">
+              ☑ ${stats.done}/${stats.total}
+            </span>
+          </div>
+        </div>
+        <div class="font-semibold leading-snug line-clamp-2 ${isDone ? 'line-through opacity-80' : ''}">
+          ${escapeHtml(task.title)}
+        </div>
+        <div class="mt-1.5 w-full h-1 rounded-full overflow-hidden ${isSolid ? 'bg-white/30' : 'bg-black/10'}">
+          <div class="h-full transition-all duration-300" style="width: ${stats.percent}%; background-color: ${isSolid ? '#FFFFFF' : (stats.percent === 100 ? '#00875A' : color.hex)}"></div>
+        </div>
+      `;
+
+      // Drag start
+      pill.addEventListener('dragstart', e => {
+        e.dataTransfer.setData('text/plain', task.id);
+      });
+
+      // Click opens Jira Issue Detail Drawer with Checklist
+      pill.addEventListener('click', e => {
+        e.stopPropagation();
+        openTaskDetail(task.id);
+      });
+
+      return pill;
+    }
+
+    // ============================================================================
+    // 7. RENDERIZADO DE VISTA TABLERO / LISTA (ESTILO KANBAN DE JIRA)
+    // ============================================================================
+    function renderBoardView() {
+      const container = document.getElementById('boardColumns');
+      container.innerHTML = '';
+
+      const filtered = getFilteredTasks();
+      const columns = [
+        { status: 'TODO',        title: 'POR HACER',  badgeBg: 'bg-[#DFE1E6]', badgeText: 'text-[#42526E]' },
+        { status: 'IN_PROGRESS', title: 'EN CURSO',   badgeBg: 'bg-[#DEEBFF]', badgeText: 'text-[#0052CC]' },
+        { status: 'DONE',        title: 'COMPLETADO', badgeBg: 'bg-[#E3FCEF]', badgeText: 'text-[#006644]' }
+      ];
+
+      columns.forEach(col => {
+        const colTasks = filtered
+          .filter(t => t.status === col.status)
+          .sort((a, b) => a.date.localeCompare(b.date));
+
+        const colEl = document.createElement('div');
+        colEl.className = 'bg-[#EBECF0]/70 rounded-lg p-3 flex flex-col gap-2.5 border border-[#DFE1E6] min-h-[420px]';
+        colEl.innerHTML = `
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded ${col.badgeBg} ${col.badgeText}">
+              ${col.title}
+            </span>
+            <span class="text-xs font-bold text-[#5E6C84]">${colTasks.length} tareas</span>
+          </div>
+          <div class="space-y-2.5 flex-1" data-board-col="${col.status}"></div>
+        `;
+
+        const listEl = colEl.querySelector(`[data-board-col="${col.status}"]`);
+
+        if (colTasks.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'text-xs text-[#7A869A] text-center py-8 border border-dashed border-[#C1C7D0] rounded-lg';
+          empty.textContent = 'Sin tareas en este estado';
+          listEl.appendChild(empty);
+        } else {
+          colTasks.forEach(task => {
+            const color = getColorObj(task.colorId);
+            const stats = getChecklistStats(task);
+            const card = document.createElement('div');
+            card.className = 'bg-white rounded-lg p-3 shadow-sm border border-[#DFE1E6] hover:shadow-md transition cursor-pointer';
+            card.style.borderLeft = `5px solid ${color.hex}`;
+            card.innerHTML = `
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full" style="background-color: ${color.bgTint}; color: ${color.textDark}">
+                  ${escapeHtml(task.categoryLabel || color.defaultLabel)}
+                </span>
+                <span class="text-[11px] font-mono font-semibold text-[#5E6C84]">${escapeHtml(task.key)}</span>
+              </div>
+              <h4 class="text-sm font-bold text-[#172B4D] mb-2 ${task.status === 'DONE' ? 'line-through opacity-75' : ''}">
+                ${escapeHtml(task.title)}
+              </h4>
+              <div class="flex items-center justify-between text-xs text-[#5E6C84] mb-2">
+                <span>📅 ${escapeHtml(task.date)}</span>
+                <span class="font-semibold ${stats.percent === 100 ? 'text-[#00875A]' : 'text-[#0052CC]'}">
+                  ☑ Checklist: ${stats.done}/${stats.total} (${stats.percent}%)
+                </span>
+              </div>
+              <div class="w-full h-1.5 bg-[#EBECF0] rounded-full overflow-hidden">
+                <div class="h-full transition-all duration-300" style="width: ${stats.percent}%; background-color: ${stats.percent === 100 ? '#00875A' : color.hex}"></div>
+              </div>
+            `;
+            card.addEventListener('click', () => openTaskDetail(task.id));
+            listEl.appendChild(card);
+          });
+        }
+
+        container.appendChild(colEl);
+      });
+    }
+
+    // ============================================================================
+    // 8. PANEL DE DETALLE DE TAREA Y CHECKLIST INTERACTIVO (JIRA ISSUE VIEW)
+    // ============================================================================
+    function openTaskDetail(taskId) {
+      state.selectedTaskId = taskId;
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      renderTaskDetailDrawer(task);
+      const backdrop = document.getElementById('taskDetailBackdrop');
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeTaskDetail() {
+      state.selectedTaskId = null;
+      document.getElementById('taskDetailBackdrop').classList.add('hidden');
+    }
+
+    function renderTaskDetailDrawer(task) {
+      const color = getColorObj(task.colorId);
+      const stats = getChecklistStats(task);
+
+      // Header Dot & Key & Category Badge
+      const dotEl = document.getElementById('detailColorDot');
+      dotEl.style.backgroundColor = color.hex;
+      document.getElementById('detailTaskKey').textContent = task.key;
+
+      const catBadge = document.getElementById('detailCategoryBadge');
+      catBadge.textContent = task.categoryLabel || color.defaultLabel;
+      catBadge.style.backgroundColor = color.bgTint;
+      catBadge.style.color = color.textDark;
+
+      // Inputs
+      document.getElementById('detailTitleInput').value = task.title;
+      document.getElementById('detailStatusSelect').value = task.status;
+      applyStatusSelectStyle(task.status);
+      document.getElementById('detailDateInput').value = task.date;
+      document.getElementById('detailPrioritySelect').value = task.priority || 'MEDIUM';
+      document.getElementById('detailAssigneeInput').value = task.assignee || '';
+      document.getElementById('detailColorTagInput').value = task.categoryLabel || color.defaultLabel;
+      document.getElementById('detailDescriptionInput').value = task.description || '';
+
+      // Render Color Palette inside Detail Drawer
+      const paletteEl = document.getElementById('detailColorPalette');
+      paletteEl.innerHTML = '';
+      JIRA_COLORS.forEach(c => {
+        const isCurrent = c.id === task.colorId;
+        const swatch = document.createElement('button');
+        swatch.type = 'button';
+        swatch.title = c.defaultLabel;
+        swatch.className = `h-8 rounded-md flex items-center justify-center transition transform ${
+          isCurrent ? 'ring-2 ring-offset-2 ring-[#172B4D] scale-105 shadow-sm' : 'opacity-80 hover:opacity-100'
+        }`;
+        swatch.style.backgroundColor = c.hex;
+        swatch.innerHTML = isCurrent ? '<span class="text-white text-xs font-bold">✓</span>' : '';
+        swatch.addEventListener('click', () => {
+          const prevDefault = getColorObj(task.colorId).defaultLabel;
+          task.colorId = c.id;
+          if (!task.categoryLabel || task.categoryLabel === prevDefault) {
+            task.categoryLabel = c.defaultLabel;
+          }
+          saveState();
+          renderTaskDetailDrawer(task);
+          renderAll();
+          showToast(`Color cambiado a ${task.categoryLabel}`);
+        });
+        paletteEl.appendChild(swatch);
+      });
+
+      // Render Checklist Progress & Items
+      document.getElementById('detailChecklistCountBadge').textContent = `${stats.done}/${stats.total} completadas`;
+      document.getElementById('detailChecklistPercent').textContent = `${stats.percent}%`;
+      const pBar = document.getElementById('detailChecklistProgressBar');
+      pBar.style.width = `${stats.percent}%`;
+      pBar.style.backgroundColor = stats.percent === 100 ? '#00875A' : color.hex;
+
+      const itemsContainer = document.getElementById('detailChecklistItems');
+      itemsContainer.innerHTML = '';
+
+      if (!task.checklist || task.checklist.length === 0) {
+        const emptyMsg = document.createElement('div');
+        emptyMsg.className = 'text-xs text-[#7A869A] italic py-4 text-center bg-[#FAFBFC] rounded border border-dashed border-[#DFE1E6]';
+        emptyMsg.textContent = 'No hay actividades en el checklist todavía. Agrega el primer paso abajo.';
+        itemsContainer.appendChild(emptyMsg);
+      } else {
+        task.checklist.forEach(item => {
+          const row = document.createElement('div');
+          row.className = `flex items-center justify-between gap-2.5 p-2 rounded-md border transition group ${
+            item.done
+              ? 'bg-[#F4F5F7]/70 border-transparent text-[#6B778C]'
+              : 'bg-white border-[#DFE1E6] hover:bg-[#FAFBFC] text-[#172B4D]'
+          }`;
+
+          const leftLabel = document.createElement('label');
+          leftLabel.className = 'flex items-center gap-2.5 flex-1 cursor-pointer select-none min-w-0';
+
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.className = 'checkbox-custom';
+          checkbox.checked = !!item.done;
+          checkbox.addEventListener('change', () => {
+            item.done = checkbox.checked;
+            syncTaskStatusWithChecklist(task);
+            saveState();
+            renderTaskDetailDrawer(task);
+            renderAll();
+          });
+
+          const textSpan = document.createElement('span');
+          textSpan.className = `text-sm flex-1 break-words transition ${
+            item.done ? 'line-through text-[#7A869A]' : 'font-medium text-[#172B4D]'
+          }`;
+          textSpan.textContent = item.text;
+
+          leftLabel.appendChild(checkbox);
+          leftLabel.appendChild(textSpan);
+
+          // Delete checklist item button
+          const delItemBtn = document.createElement('button');
+          delItemBtn.type = 'button';
+          delItemBtn.title = 'Eliminar este paso';
+          delItemBtn.className = 'opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded text-[#6B778C] hover:text-[#DE350B] hover:bg-[#FFEBE6] transition';
+          delItemBtn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+          delItemBtn.addEventListener('click', () => {
+            task.checklist = task.checklist.filter(i => i.id !== item.id);
+            syncTaskStatusWithChecklist(task);
+            saveState();
+            renderTaskDetailDrawer(task);
+            renderAll();
+          });
+
+          row.appendChild(leftLabel);
+          row.appendChild(delItemBtn);
+          itemsContainer.appendChild(row);
+        });
+      }
+    }
+
+    function applyStatusSelectStyle(status) {
+      const selectEl = document.getElementById('detailStatusSelect');
+      const meta = STATUS_META[status] || STATUS_META.TODO;
+      selectEl.style.backgroundColor = meta.bg;
+      selectEl.style.color = meta.text;
+    }
+
+    // Actualiza automáticamente el estado de la tarea según el progreso del checklist
+    function syncTaskStatusWithChecklist(task) {
+      if (!task.checklist || task.checklist.length === 0) return;
+      const total = task.checklist.length;
+      const done = task.checklist.filter(i => i.done).length;
+      if (done === total && task.status !== 'DONE') {
+        task.status = 'DONE';
+        showToast(`¡Checklist completado al 100%! ${task.key} marcada como COMPLETADO`, 'success');
+      } else if (done > 0 && done < total && task.status === 'TODO') {
+        task.status = 'IN_PROGRESS';
+      } else if (done < total && task.status === 'DONE') {
+        task.status = 'IN_PROGRESS';
+      }
+    }
+
+    function moveTaskToDate(taskId, newIsoDate) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task || task.date === newIsoDate) return;
+      task.date = newIsoDate;
+      saveState();
+      renderAll();
+      showToast(`${task.key} reprogramada para el ${newIsoDate}`);
+    }
+
+    // ============================================================================
+    // 9. MODAL DE CREACIÓN DE NUEVA TAREA
+    // ============================================================================
+    function openCreateModal(defaultIsoDate) {
+      const iso = defaultIsoDate || formatIsoDate(state.currentDate);
+      document.getElementById('createTitleInput').value = '';
+      document.getElementById('createDateInput').value = iso;
+      document.getElementById('createPrioritySelect').value = 'MEDIUM';
+      document.getElementById('createAssigneeInput').value = '';
+      document.getElementById('createDescInput').value = '';
+
+      state.createDraftColorId = 'blue';
+      document.getElementById('createColorTagInput').value = getColorObj('blue').defaultLabel;
+      state.createDraftChecklist = [
+        { id: 'd-' + Date.now() + '-1', text: 'Revisar requerimientos de la tarea', done: false },
+        { id: 'd-' + Date.now() + '-2', text: 'Realizar actividades principales', done: false }
+      ];
+
+      renderCreateModalColorPalette();
+      renderCreateModalDraftChecklist();
+
+      const backdrop = document.getElementById('createTaskBackdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+      setTimeout(() => document.getElementById('createTitleInput').focus(), 50);
+    }
+
+    function closeCreateModal() {
+      const backdrop = document.getElementById('createTaskBackdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    function renderCreateModalColorPalette() {
+      const container = document.getElementById('createColorPalette');
+      container.innerHTML = '';
+      JIRA_COLORS.forEach(c => {
+        const isSelected = c.id === state.createDraftColorId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `h-8 rounded-md flex items-center justify-center transition ${
+          isSelected ? 'ring-2 ring-offset-2 ring-[#172B4D] scale-105' : 'opacity-80 hover:opacity-100'
+        }`;
+        btn.style.backgroundColor = c.hex;
+        btn.innerHTML = isSelected ? '<span class="text-white text-xs font-bold">✓</span>' : '';
+        btn.addEventListener('click', () => {
+          const prevDefault = getColorObj(state.createDraftColorId).defaultLabel;
+          const tagInput = document.getElementById('createColorTagInput');
+          state.createDraftColorId = c.id;
+          if (!tagInput.value.trim() || tagInput.value === prevDefault) {
+            tagInput.value = c.defaultLabel;
+          }
+          renderCreateModalColorPalette();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderCreateModalDraftChecklist() {
+      const container = document.getElementById('createDraftChecklistContainer');
+      container.innerHTML = '';
+      if (state.createDraftChecklist.length === 0) {
+        container.innerHTML = '<div class="text-xs text-[#7A869A] italic py-1 px-1">Sin pasos iniciales (puedes agregarlos ahora o después).</div>';
+        return;
+      }
+      state.createDraftChecklist.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded border border-[#DFE1E6] text-xs';
+        row.innerHTML = `
+          <span class="truncate text-[#172B4D]">☐ ${escapeHtml(item.text)}</span>
+          <button type="button" class="text-[#6B778C] hover:text-[#DE350B] font-bold px-1">×</button>
+        `;
+        row.querySelector('button').addEventListener('click', () => {
+          state.createDraftChecklist = state.createDraftChecklist.filter(i => i.id !== item.id);
+          renderCreateModalDraftChecklist();
+        });
+        container.appendChild(row);
+      });
+    }
+
+    // ============================================================================
+    // 10. RENDERIZADO PRINCIPAL Y EVENT LISTENERS
+    // ============================================================================
+    function renderAll() {
+      renderSidebar();
+      const calContainer = document.getElementById('calendarViewContainer');
+      const boardContainer = document.getElementById('boardViewContainer');
+
+      if (state.viewMode === 'BOARD') {
+        calContainer.classList.add('hidden');
+        boardContainer.classList.remove('hidden');
+        document.getElementById('currentPeriodLabel').textContent = 'Tablero y Checklists del Proyecto';
+        renderBoardView();
+      } else {
+        calContainer.classList.remove('hidden');
+        boardContainer.classList.add('hidden');
+        renderCalendar();
+      }
+
+      // Update view switcher buttons
+      const vMonth = document.getElementById('viewMonthBtn');
+      const vWeek = document.getElementById('viewWeekBtn');
+      const vBoard = document.getElementById('viewBoardBtn');
+      const activeCls = 'px-2.5 py-1 text-xs sm:text-sm font-semibold rounded bg-white text-[#0052CC] shadow-sm transition';
+      const inactiveCls = 'px-2.5 py-1 text-xs sm:text-sm font-medium rounded text-[#42526E] hover:text-[#172B4D] transition';
+
+      vMonth.className = state.viewMode === 'MONTH' ? activeCls : inactiveCls;
+      vWeek.className = state.viewMode === 'WEEK' ? activeCls : inactiveCls;
+      vBoard.className = state.viewMode === 'BOARD' ? activeCls : inactiveCls;
+
+      // Update card color style label
+      document.getElementById('colorStyleLabel').textContent =
+        state.cardColorStyle === 'SOLID' ? 'Estilo: Sólido' : 'Estilo: Tinte';
+    }
+
+    function setupEventListeners() {
+      // Navigation period buttons
+      document.getElementById('prevPeriodBtn').addEventListener('click', () => {
+        if (state.viewMode === 'WEEK') {
+          state.currentDate.setDate(state.currentDate.getDate() - 7);
+        } else {
+          state.currentDate = new Date(state.currentDate.getFullYear(), state.currentDate.getMonth() - 1, 1);
+        }
+        renderAll();
+      });
+
+      document.getElementById('nextPeriodBtn').addEventListener('click', () => {
+        if (state.viewMode === 'WEEK') {
+          state.currentDate.setDate(state.currentDate.getDate() + 7);
+        } else {
+          state.currentDate = new Date(state.currentDate.getFullYear(), state.currentDate.getMonth() + 1, 1);
+        }
+        renderAll();
+      });
+
+      document.getElementById('todayBtn').addEventListener('click', () => {
+        state.currentDate = new Date(2026, 9, 20);
+        renderAll();
+      });
+
+      // View mode buttons
+      document.getElementById('viewMonthBtn').addEventListener('click', () => {
+        state.viewMode = 'MONTH';
+        renderAll();
+      });
+      document.getElementById('viewWeekBtn').addEventListener('click', () => {
+        state.viewMode = 'WEEK';
+        renderAll();
+      });
+      document.getElementById('viewBoardBtn').addEventListener('click', () => {
+        state.viewMode = 'BOARD';
+        renderAll();
+      });
+
+      // Toggle card color style (Tint vs Solid block)
+      document.getElementById('toggleColorStyleBtn').addEventListener('click', () => {
+        state.cardColorStyle = state.cardColorStyle === 'TINT' ? 'SOLID' : 'TINT';
+        saveState();
+        renderAll();
+      });
+
+      // Search inputs
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const mobileSearchInput = document.getElementById('mobileSearchInput');
+
+      function updateSearch(val) {
+        state.searchQuery = val;
+        searchInput.value = val;
+        mobileSearchInput.value = val;
+        if (val.trim().length > 0) {
+          clearSearchBtn.classList.remove('hidden');
+        } else {
+          clearSearchBtn.classList.add('hidden');
+        }
+        renderAll();
+      }
+
+      searchInput.addEventListener('input', e => updateSearch(e.target.value));
+      mobileSearchInput.addEventListener('input', e => updateSearch(e.target.value));
+      clearSearchBtn.addEventListener('click', () => updateSearch(''));
+
+      // Reset color filter
+      document.getElementById('resetColorFilterBtn').addEventListener('click', () => {
+        state.filterColorId = 'ALL';
+        renderAll();
+      });
+
+      // Status filter buttons
+      document.querySelectorAll('.status-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filterStatus = btn.getAttribute('data-status');
+          renderAll();
+        });
+      });
+
+      // Reset demo data button
+      document.getElementById('resetDemoDataBtn').addEventListener('click', () => {
+        state.tasks = getInitialDemoTasks();
+        state.nextSeq = 109;
+        state.filterColorId = 'ALL';
+        state.filterStatus = 'ALL';
+        state.searchQuery = '';
+        state.currentDate = new Date(2026, 9, 20);
+        saveState();
+        renderAll();
+        showToast('Tareas de demostración restauradas', 'success');
+      });
+
+      // Detail Drawer live bindings
+      document.getElementById('closeDetailDrawerBtn').addEventListener('click', closeTaskDetail);
+      document.getElementById('doneDetailBtn').addEventListener('click', closeTaskDetail);
+      document.getElementById('taskDetailBackdrop').addEventListener('click', e => {
+        if (e.target.id === 'taskDetailBackdrop') closeTaskDetail();
+      });
+
+      document.getElementById('detailTitleInput').addEventListener('input', e => {
+        const task = state.tasks.find(t => t.id === state.selectedTaskId);
+        if (!task) return;
+        task.title = e.target.value;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('detailStatusSelect').addEventListener('change', e => {
+        const task = state.tasks.find(t => t.id === state.selectedTaskId);
+        if (!task) return;
+        task.status = e.target.value;
+        applyStatusSelectStyle(task.status);
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('detailDateInput').addEventListener('change', e => {
+        const task = state.tasks.find(t => t.id === state.selectedTaskId);
+        if (!task || !e.target.value) return;
+        task.date = e.target.value;
+        saveState();
+        renderAll();
+        showToast(`Fecha actualizada a ${task.date}`);
+      });
+
+      document.getElementById('detailPrioritySelect').addEventListener('change', e => {
+        const task = state.tasks.find(t => t.id === state.selectedTaskId);
+        if (!task) return;
+        task.priority = e.target.value;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('detailAssigneeInput').addEventListener('input', e => {
+        const task = state.tasks.find(t => t.id === state.selectedTaskId);
+        if (!task) return;
+        task.assignee = e.target.value;
+        saveState();
+      });
+
+      document.getElementById('detailColorTagInput').addEventListener('input', e => {
+        const task = state.tasks.find(t => t.id === state.selectedTaskId);
+        if (!task) return;
+        task.categoryLabel = e.target.value;
+        document.getElementById('detailCategoryBadge').textContent = task.categoryLabel || getColorObj(task.colorId).defaultLabel;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('detailDescriptionInput').addEventListener('input', e => {
+        const task = state.tasks.find(t => t.id === state.selectedTaskId);
+        if (!task) return;
+        task.description = e.target.value;
+        saveState();
+      });
+
+      // Add checklist item inside Detail Drawer
+      document.getElementById('addChecklistItemForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const task = state.tasks.find(t => t.id === state.selectedTaskId);
+        const input = document.getElementById('newChecklistItemInput');
+        const text = input.value.trim();
+        if (!task || !text) return;
+        if (!task.checklist) task.checklist = [];
+        task.checklist.push({
+          id: 'chk-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          text,
+          done: false
+        });
+        input.value = '';
+        syncTaskStatusWithChecklist(task);
+        saveState();
+        renderTaskDetailDrawer(task);
+        renderAll();
+      });
+
+      // Mark all / Unmark all checklist items
+      document.getElementById('markAllChecklistBtn').addEventListener('click', () => {
+        const task = state.tasks.find(t => t.id === state.selectedTaskId);
+        if (!task || !task.checklist || task.checklist.length === 0) return;
+        task.checklist.forEach(i => { i.done = true; });
+        syncTaskStatusWithChecklist(task);
+        saveState();
+        renderTaskDetailDrawer(task);
+        renderAll();
+      });
+
+      document.getElementById('unmarkAllChecklistBtn').addEventListener('click', () => {
+        const task = state.tasks.find(t => t.id === state.selectedTaskId);
+        if (!task || !task.checklist || task.checklist.length === 0) return;
+        task.checklist.forEach(i => { i.done = false; });
+        task.status = 'TODO';
+        saveState();
+        renderTaskDetailDrawer(task);
+        renderAll();
+      });
+
+      // Delete task button
+      document.getElementById('deleteTaskBtn').addEventListener('click', () => {
+        const task = state.tasks.find(t => t.id === state.selectedTaskId);
+        if (!task) return;
+        const deletedKey = task.key;
+        state.tasks = state.tasks.filter(t => t.id !== state.selectedTaskId);
+        saveState();
+        closeTaskDetail();
+        renderAll();
+        showToast(`Tarea ${deletedKey} eliminada`, 'danger');
+      });
+
+      // Create Modal events
+      document.getElementById('openCreateModalBtn').addEventListener('click', () => openCreateModal());
+      document.getElementById('closeCreateModalBtn').addEventListener('click', closeCreateModal);
+      document.getElementById('cancelCreateModalBtn').addEventListener('click', closeCreateModal);
+      document.getElementById('createTaskBackdrop').addEventListener('click', e => {
+        if (e.target.id === 'createTaskBackdrop') closeCreateModal();
+      });
+
+      // Add draft checklist item in Create Modal
+      function addDraftStep() {
+        const input = document.getElementById('createChecklistDraftInput');
+        const text = input.value.trim();
+        if (!text) return;
+        state.createDraftChecklist.push({
+          id: 'draft-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+          text,
+          done: false
+        });
+        input.value = '';
+        renderCreateModalDraftChecklist();
+        input.focus();
+      }
+
+      document.getElementById('addDraftChecklistBtn').addEventListener('click', addDraftStep);
+      document.getElementById('createChecklistDraftInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addDraftStep();
+        }
+      });
+
+      // Submit Create Task Form
+      document.getElementById('createTaskForm').addEventListener('submit', e => {
+        e.preventDefault();
+        // Si escribió un paso en el input de checklist y no pulsó '+', lo agregamos también
+        const pendingDraftText = document.getElementById('createChecklistDraftInput').value.trim();
+        if (pendingDraftText) {
+          state.createDraftChecklist.push({
+            id: 'draft-' + Date.now(),
+            text: pendingDraftText,
+            done: false
+          });
+        }
+
+        const title = document.getElementById('createTitleInput').value.trim();
+        const date = document.getElementById('createDateInput').value;
+        if (!title || !date) return;
+
+        const colorObj = getColorObj(state.createDraftColorId);
+        const categoryLabel = document.getElementById('createColorTagInput').value.trim() || colorObj.defaultLabel;
+        const priority = document.getElementById('createPrioritySelect').value;
+        const assignee = document.getElementById('createAssigneeInput').value.trim() || 'Sin asignar';
+        const description = document.getElementById('createDescInput').value.trim();
+
+        const newKey = `JIRA-${state.nextSeq++}`;
+        const newTask = {
+          id: 't-' + Date.now(),
+          key: newKey,
+          title,
+          date,
+          colorId: state.createDraftColorId,
+          categoryLabel,
+          status: 'TODO',
+          priority,
+          assignee,
+          description,
+          checklist: state.createDraftChecklist.map(i => ({ ...i }))
+        };
+
+        state.tasks.push(newTask);
+        // Si la fecha pertenece a otro mes, navegamos a esa fecha para que el usuario la vea
+        const [y, m, d] = date.split('-').map(Number);
+        state.currentDate = new Date(y, m - 1, d);
+
+        saveState();
+        closeCreateModal();
+        renderAll();
+        showToast(`Tarea ${newKey} creada en el ${date}`, 'success');
+      });
+
+      // Escape key closes modals
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          closeTaskDetail();
+          closeCreateModal();
+        }
+      });
+    }
+
+    // Inicializar aplicación
+    loadState();
+    setupEventListeners();
+    renderAll();
+  </script>
+</body>
+</html>

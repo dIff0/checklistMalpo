@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plataforma Innova TI | Constructora e Inmobiliaria Malpo - IN-AF-01</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- BARRA SUPERIOR CORPORATIVA -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <!-- Selector de Vistas (Usuario vs Administrador TI) y Credencial Activa -->
+                <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
+                    <!-- Indicador de Sesión / Credencial Activa -->
+                    <div id="session-indicator" class="flex items-center gap-2 bg-slate-800/90 px-3 py-1.5 rounded-xl border border-slate-700 text-xs">
+                        <span id="session-dot" class="w-2 h-2 rounded-full bg-blue-400"></span>
+                        <div class="leading-tight">
+                            <span id="session-user-name" class="font-bold text-white block">Rodrigo Valdés</span>
+                            <span id="session-user-role" class="text-[10px] text-slate-400 block">Credencial: Jefatura Solicitante</span>
+                        </div>
+                        <button onclick="openAuthModal()" class="ml-1.5 px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-amber-400 font-semibold text-[11px] transition" title="Cambiar Credencial de Usuario">
+                            <i class="fa-solid fa-key mr-1"></i>Cambiar Credencial
+                        </button>
+                    </div>
+
+                    <div class="flex items-center bg-slate-800/90 p-1.5 rounded-xl border border-slate-700">
+                        <button id="tab-user" onclick="switchView('user')" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-amber-500 text-slate-950 shadow">
+                            <i class="fa-solid fa-file-signature"></i>
+                            <span>Vista Usuario / Jefatura</span>
+                        </button>
+                        <button id="tab-admin" onclick="attemptAdminAccess()" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white relative">
+                            <i id="admin-lock-icon" class="fa-solid fa-lock text-amber-400"></i>
+                            <span>Vista Administrador TI</span>
+                            <span id="pending-badge" class="ml-1 px-2 py-0.5 text-[11px] font-bold bg-rose-500 text-white rounded-full">1</span>
+                        </button>
+                        <button onclick="toggleReferenceModal()" class="ml-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-700 hover:text-white transition" title="Ver Tabla de Categorías Anexo 7.2">
+                            <i class="fa-solid fa-book-open mr-1 text-amber-400"></i> Anexo 7.2
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ========================================== -->
+        <!-- VISTA 1: USUARIO / JEFATURA SOLICITANTE    -->
+        <!-- ========================================== -->
+        <section id="view-user" class="space-y-8 fade-in">
+            
+            <!-- Banner informativo del procedimiento -->
+            <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rounded-2xl p-5 sm:p-6 text-white shadow-md border border-slate-700/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-1.5 max-w-3xl">
+                    <div class="inline-flex items-center gap-2 text-amber-400 text-xs font-bold uppercase tracking-wider">
+                        <i class="fa-solid fa-circle-info"></i> Anexo 7.1 y 7.10 - Solicitudes Especiales en Innova
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-bold">Formulario de Solicitud Especial de Equipamiento TI</h1>
+                    <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                        Ingrese el cargo del colaborador para conocer automáticamente su <strong class="text-white">Categoría Estándar asignada (Anexo 7.2)</strong>. Si el equipamiento de su categoría no cuenta con las características técnicas suficientes para sus funciones, fundamente detalladamente las aplicaciones que utilizará y por qué el hardware asignado por defecto resulta insuficiente.
+                    </p>
+                </div>
+                <div class="flex flex-wrap sm:flex-nowrap gap-2 shrink-0">
+                    <button type="button" onclick="loadDemoScenario('invalid')" class="px-3.5 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-xs font-semibold transition flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-rose-400"></i>
+                        <span>Probar Fundamentación Incompleta</span>
+                    </button>
+                    <button type="button" onclick="loadDemoScenario('valid')" class="px-3.5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-semibold transition flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-emerald-400"></i>
+                        <span>Cargar Ejemplo Válido</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- COLUMNA IZQUIERDA: FORMULARIO (7 cols) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+                    <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-slate-900 text-amber-400 flex items-center justify-center text-xs font-bold">1</span>
+                            <h2 class="font-bold text-slate-800 text-base">Antecedentes del Cargo y Fundamentación Técnica</h2>
+                        </div>
+                        <span class="text-xs text-slate-500 font-medium"><i class="fa-regular fa-clock mr-1"></i>Plazo evaluación TI: máx. 10 días hábiles</span>
+                    </div>
+
+                    <form id="special-request-form" onsubmit="handleUserSubmit(event)" class="p-6 space-y-6" novalidate>
+                        
+                        <!-- Bloque 1: Identificación y Ticket Innova -->
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-id-card text-slate-400"></i> Datos del Colaborador y Ticket Innova (Tarea N°1)
+                            </h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre del Colaborador Beneficiario *</label>
+                                    <input type="text" id="req-user-name" required placeholder="Ej: Camilo Rojas Fuentes" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none transition">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Jefatura o Coordinador Solicitante *</label>
+                                    <input type="text" id="req-manager-name" required placeholder="Ej: Rodrigo Valdés (Jefe Oficina Técnica)" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none transition">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">N° Ticket Plataforma Innova *</label>
+                                    <div class="relative">
+                                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-xs font-bold">#TK-</span>
+                                        <input type="text" id="req-ticket" required value="2026-849" placeholder="2026-849" class="w-full pl-12 pr-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none transition font-mono">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Departamento / Obra / Centro de Costo *</label>
+                                    <input type="text" id="req-department" required placeholder="Ej: Obra Condominio Los Maitenes - Talca" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none transition">
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="border-slate-100">
+
+                        <!-- Bloque 2: Input del Cargo con Detección Automática -->
+                        <div class="bg-amber-50/60 border border-amber-200/80 rounded-2xl p-4 space-y-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                                <label for="req-role-input" class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-briefcase text-amber-600"></i>
+                                    <span>Cargo del Usuario en Constructora Malpo *</span>
+                                </label>
+                                <span class="text-[11px] font-semibold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full">
+                                    Asignación automática según Anexo 7.2
+                                </span>
+                            </div>
+
+                            <div class="relative">
+                                <input 
+                                    type="text" 
+                                    id="req-role-input" 
+                                    list="malpo-roles-list"
+                                    oninput="detectCategoryFromRole(this.value)"
+                                    placeholder="Escriba o seleccione el cargo (ej: Oficina técnica, Analistas, Supervisor de Obra, Digitador...)" 
+                                    class="w-full pl-10 pr-24 py-3 text-sm font-medium bg-white rounded-xl border-2 border-amber-400 focus:border-slate-900 focus:ring-4 focus:ring-amber-500/15 outline-none transition shadow-sm"
+                                    autocomplete="off"
+                                >
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400"></i>
+                                <button type="button" onclick="clearRoleInput()" class="absolute right-2.5 top-2 px-2.5 py-1 text-xs text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+                                    Limpiar
+                                </button>
+                                <datalist id="malpo-roles-list">
+                                    <!-- Categoría Media -->
+                                    <option value="Ejecutivo">Categoría Media</option>
+                                    <option value="Encargado de Moldajes / Mantenimiento">Categoría Media</option>
+                                    <option value="Jefe de Bodega">Categoría Media</option>
+                                    <option value="Digitador">Categoría Media</option>
+                                    <option value="Oficina técnica">Categoría Media</option>
+                                    <option value="Analistas">Categoría Media</option>
+                                    <option value="Prevencionistas">Categoría Media</option>
+                                    <option value="Calidad">Categoría Media</option>
+                                    <!-- Categoría Alta -->
+                                    <option value="Jefatura">Categoría Alta</option>
+                                    <option value="Coordinadores">Categoría Alta</option>
+                                    <option value="Supervisor de Obra">Categoría Alta</option>
+                                    <option value="Administrador de Obra">Categoría Alta</option>
+                                    <!-- Categoría Desarrollador TI -->
+                                    <option value="Programador">Categoría Desarrollador TI</option>
+                                    <option value="Desarrollador de Aplicaciones">Categoría Desarrollador TI</option>
+                                    <!-- Categoría Gerencial -->
+                                    <option value="Sub-Gerente">Categoría Gerencial</option>
+                                    <option value="Gerente">Categoría Gerencial</option>
+                                    <option value="Director">Categoría Gerencial</option>
+                                    <!-- Categoría Especial -->
+                                    <option value="Arquitecto">Categoría Especial</option>
+                                    <option value="Dibujante técnico">Categoría Especial</option>
+                                    <option value="Topógrafos">Categoría Especial</option>
+                                </datalist>
+                            </div>
+
+                            <!-- Chips de selección rápida de cargos comunes -->
+                            <div>
+                                <p class="text-[11px] text-slate-500 mb-1.5 font-medium">Selección rápida de cargos del documento:</p>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button type="button" onclick="setQuickRole('Oficina técnica')" class="text-xs px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-amber-500 hover:bg-amber-50 text-slate-700 transition font-medium">Oficina técnica</button>
+                                    <button type="button" onclick="setQuickRole('Analistas')" class="text-xs px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-amber-500 hover:bg-amber-50 text-slate-700 transition font-medium">Analistas</button>
+                                    <button type="button" onclick="setQuickRole('Prevencionistas')" class="text-xs px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-amber-500 hover:bg-amber-50 text-slate-700 transition font-medium">Prevencionistas</button>
+                                    <button type="button" onclick="setQuickRole('Jefe de Bodega')" class="text-xs px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-amber-500 hover:bg-amber-50 text-slate-700 transition font-medium">Jefe de Bodega</button>
+                                    <button type="button" onclick="setQuickRole('Supervisor de Obra')" class="text-xs px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-amber-500 hover:bg-amber-50 text-slate-700 transition font-medium">Supervisor de Obra</button>
+                                    <button type="button" onclick="setQuickRole('Administrador de Obra')" class="text-xs px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-amber-500 hover:bg-amber-50 text-slate-700 transition font-medium">Administrador de Obra</button>
+                                    <button type="button" onclick="setQuickRole('Coordinadores')" class="text-xs px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-amber-500 hover:bg-amber-50 text-slate-700 transition font-medium">Coordinadores</button>
+                                    <button type="button" onclick="setQuickRole('Programador')" class="text-xs px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-amber-500 hover:bg-amber-50 text-slate-700 transition font-medium">Programador</button>
+                                    <button type="button" onclick="setQuickRole('Dibujante técnico')" class="text-xs px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-amber-500 hover:bg-amber-50 text-slate-700 transition font-medium">Dibujante técnico</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bloque 3: Fundamentación de la Petición Especial -->
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                                    <i class="fa-solid fa-microchip text-amber-500"></i> Justificación Técnica de Petición Especial (Anexo 7.10)
+                                </h3>
+                                <span id="validation-live-pill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                                    Pendiente de completar
+                                </span>
+                            </div>
+
+                            <!-- 3.1 Aplicaciones o Software que utilizará -->
+                            <div class="space-y-2">
+                                <label class="block text-xs font-bold text-slate-800">
+                                    1. Aplicaciones o Software específico que utilizará en sus funciones *
+                                </label>
+                                <p class="text-[11px] text-slate-500">Seleccione las herramientas o escríbalas detallando su uso real (ej. modelado BIM, motores de render, grandes bases de datos, etc.):</p>
+                                
+                                <!-- Botones de software para agregar rápido -->
+                                <div class="flex flex-wrap gap-1.5 pb-1" id="software-chips-container">
+                                    <button type="button" onclick="toggleSoftwareChip('AutoCAD 2D/3D')" class="sw-chip text-xs px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition" data-sw="AutoCAD 2D/3D">+ AutoCAD 2D/3D</button>
+                                    <button type="button" onclick="toggleSoftwareChip('Autodesk Revit (BIM)')" class="sw-chip text-xs px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition" data-sw="Autodesk Revit (BIM)">+ Autodesk Revit (BIM)</button>
+                                    <button type="button" onclick="toggleSoftwareChip('Civil 3D / Topografía')" class="sw-chip text-xs px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition" data-sw="Civil 3D / Topografía">+ Civil 3D / Topografía</button>
+                                    <button type="button" onclick="toggleSoftwareChip('Navisworks Manage')" class="sw-chip text-xs px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition" data-sw="Navisworks Manage">+ Navisworks Manage</button>
+                                    <button type="button" onclick="toggleSoftwareChip('Power BI Desktop (Modelos pesados)')" class="sw-chip text-xs px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition" data-sw="Power BI Desktop (Modelos pesados)">+ Power BI Desktop</button>
+                                    <button type="button" onclick="toggleSoftwareChip('Excel Macros VBA Masivas')" class="sw-chip text-xs px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition" data-sw="Excel Macros VBA Masivas">+ Macros Complejas Excel</button>
+                                    <button type="button" onclick="toggleSoftwareChip('Lumion / V-Ray / Enscape (Renderizado)')" class="sw-chip text-xs px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition" data-sw="Lumion / V-Ray / Enscape (Renderizado)">+ Motores Render (Lumion/V-Ray)</button>
+                                    <button type="button" onclick="toggleSoftwareChip('Docker / Prisma / Entorno Local BD')" class="sw-chip text-xs px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition" data-sw="Docker / Prisma / Entorno Local BD">+ Docker / Prisma / BD Local</button>
+                                </div>
+
+                                <textarea 
+                                    id="req-apps" 
+                                    rows="2" 
+                                    oninput="evaluateJustificationRealtime()"
+                                    placeholder="Ej: Autodesk Revit 2026 para coordinación de especialidades BIM, AutoCAD, Navisworks y planillas de cubicación pesadas en Excel..."
+                                    class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none transition"
+                                ></textarea>
+                            </div>
+
+                            <!-- 3.2 Argumento de por qué NO sirve el computador de la categoría asignada -->
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <label class="block text-xs font-bold text-slate-800">
+                                        2. Fundamentación técnica: ¿Por qué NO le sirve el computador estándar de su categoría asignada? *
+                                    </label>
+                                    <span id="char-counter" class="text-[11px] font-mono text-slate-400">0 / mín. 80 caracteres</span>
+                                </div>
+                                <p class="text-[11px] text-slate-500">
+                                    Explique qué limitación específica presenta el hardware de su categoría (ej: por qué los 8 GB de RAM, la gráfica integrada o el procesador estándar impiden cumplir con sus funciones operativas).
+                                </p>
+                                <textarea 
+                                    id="req-justification" 
+                                    rows="4" 
+                                    oninput="evaluateJustificationRealtime()"
+                                    placeholder="Explique con argumentos técnicos por qué el hardware asignado por defecto a su cargo genera cuellos de botella o impide ejecutar los programas indicados..."
+                                    class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none transition"
+                                ></textarea>
+                            </div>
+
+                            <!-- Medidor de calidad de fundamentación en vivo -->
+                            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-semibold text-slate-700">Requisitos de validación para envío a Informática:</span>
+                                    <span id="readiness-percentage" class="font-bold text-slate-500">0% completado</span>
+                                </div>
+                                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                                    <div id="readiness-bar" class="h-full bg-slate-400 transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1 text-[11px]" id="criteria-checklist">
+                                    <li id="crit-role" class="flex items-center gap-1.5 text-slate-500"><i class="fa-regular fa-circle"></i> Cargo identificado con categoría asignada</li>
+                                    <li id="crit-apps" class="flex items-center gap-1.5 text-slate-500"><i class="fa-regular fa-circle"></i> Especifica software o aplicaciones concretas</li>
+                                    <li id="crit-tech" class="flex items-center gap-1.5 text-slate-500"><i class="fa-regular fa-circle"></i> Argumenta limitación técnica del hardware base (RAM, GPU, CPU, etc.)</li>
+                                    <li id="crit-length" class="flex items-center gap-1.5 text-slate-500"><i class="fa-regular fa-circle"></i> Desarrollo suficiente y sin frases ambiguas (mín. 15 palabras)</li>
+                                </ul>
+                            </div>
+
+                            <!-- Alerta de Fundamentación Incompleta (oculta por defecto) -->
+                            <div id="incomplete-alert" class="hidden rounded-2xl bg-rose-50 border-2 border-rose-400 p-4 text-rose-900 shadow-sm">
+                                <div class="flex items-start gap-3">
+                                    <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                                        <i class="fa-solid fa-ban"></i>
+                                    </div>
+                                    <div class="space-y-1.5 flex-1">
+                                        <div class="flex items-center justify-between">
+                                            <h4 class="font-extrabold text-sm uppercase tracking-wide text-rose-800">
+                                                Envío Rechazado: Fundamentación Incompleta (Anexo 7.1 y 7.10)
+                                            </h4>
+                                            <button type="button" onclick="document.getElementById('incomplete-alert').classList.add('hidden')" class="text-rose-500 hover:text-rose-800 text-xs font-bold">✕</button>
+                                        </div>
+                                        <p class="text-xs text-rose-700 leading-relaxed">
+                                            Toda asignación que se aparte de la categoría estándar del cargo exige una <strong>justificación técnica verificable</strong>. Corrija los siguientes puntos antes de enviar la solicitud al Departamento de Informática:
+                                        </p>
+                                        <ul id="incomplete-reasons-list" class="list-disc list-inside text-xs font-semibold text-rose-900 space-y-1 pt-1">
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Alerta de Éxito al enviar (oculta por defecto) -->
+                            <div id="success-alert" class="hidden rounded-2xl bg-emerald-50 border-2 border-emerald-400 p-4 text-emerald-950 shadow-sm">
+                                <div class="flex items-start gap-3">
+                                    <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                                        <i class="fa-solid fa-check-double"></i>
+                                    </div>
+                                    <div class="space-y-2 flex-1">
+                                        <h4 class="font-extrabold text-sm text-emerald-900">
+                                            ¡Solicitud Especial enviada correctamente a Evaluación TI!
+                                        </h4>
+                                        <p class="text-xs text-emerald-800 leading-relaxed">
+                                            La fundamentación cumple los criterios técnicos del procedimiento <strong>IN-AF-01 (Anexo 7.10)</strong>. El Departamento de Informática dispone de un máximo de <strong>10 días hábiles</strong> para evaluar la solicitud y definir los componentes del computador adecuado.
+                                        </p>
+                                        <div class="pt-1 flex flex-wrap gap-2">
+                                            <button type="button" onclick="switchView('admin')" class="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition shadow-sm">
+                                                <i class="fa-solid fa-arrow-right-to-bracket mr-1"></i> Ir a Vista Administrador TI para Evaluar Ahora
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Botón de Envío -->
+                        <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-100">
+                            <p class="text-[11px] text-slate-500">
+                                <i class="fa-solid fa-shield-halved text-amber-500 mr-1"></i> La presentación del formulario no implica aprobación automática (Anexo 7.10).
+                            </p>
+                            <button type="submit" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-paper-plane text-amber-400"></i>
+                                <span>Enviar Solicitud Especial a TI</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- COLUMNA DERECHA: CATEGORÍA AUTOMÁTICA DETECTADA (5 cols) -->
+                <div class="lg:col-span-5 space-y-6">
+                    
+                    <!-- Tarjeta Dinámica de Categoría Asignada -->
+                    <div id="assigned-category-card" class="bg-white rounded-2xl shadow-sm border-2 border-slate-200 overflow-hidden transition-all duration-300">
+                        <div id="cat-header-banner" class="bg-slate-800 text-white px-6 py-4 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400 block">Anexo 7.2 • Asignación Automática</span>
+                                <h3 id="cat-title" class="text-lg font-extrabold">Esperando ingreso de cargo...</h3>
+                            </div>
+                            <div id="cat-icon-box" class="w-11 h-11 rounded-xl bg-slate-700 flex items-center justify-center text-amber-400 text-lg">
+                                <i class="fa-solid fa-laptop"></i>
+                            </div>
+                        </div>
+
+                        <div class="p-6 space-y-5">
+                            <!-- Estado sin cargo seleccionado -->
+                            <div id="cat-empty-state" class="text-center py-6 space-y-3">
+                                <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-2xl">
+                                    <i class="fa-solid fa-user-gear"></i>
+                                </div>
+                                <div class="space-y-1">
+                                    <p class="text-sm font-bold text-slate-700">Ningún cargo seleccionado aún</p>
+                                    <p class="text-xs text-slate-500 max-w-xs mx-auto">
+                                        Escriba o elija un cargo en el formulario de la izquierda para visualizar la categoría que el sistema le asigna por defecto y su hardware estándar.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Contenido activo cuando se detecta el cargo -->
+                            <div id="cat-active-content" class="hidden space-y-4 fade-in">
+                                <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200">
+                                    <span class="text-xs text-slate-500 font-medium">Cargo detectado:</span>
+                                    <span id="cat-detected-role" class="text-xs font-extrabold text-slate-900 bg-amber-100 text-amber-900 px-2.5 py-1 rounded-lg">—</span>
+                                </div>
+
+                                <div>
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Descripción de la Categoría (Anexo 7.2)</h4>
+                                    <p id="cat-description" class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100"></p>
+                                </div>
+
+                                <!-- Especificaciones de Hardware Estándar que el usuario debe rebatir -->
+                                <div>
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                                            <i class="fa-solid fa-server text-amber-500 mr-1"></i> Estándar de Hardware Asignado por Defecto
+                                        </h4>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                            <div class="text-[11px] text-slate-400 font-semibold flex items-center gap-1.5">
+                                                <i class="fa-solid fa-microchip text-slate-500"></i> Procesador (CPU)
+                                            </div>
+                                            <div id="cat-hw-cpu" class="text-xs font-bold text-slate-800 mt-1">—</div>
+                                        </div>
+                                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                            <div class="text-[11px] text-slate-400 font-semibold flex items-center gap-1.5">
+                                                <i class="fa-solid fa-memory text-slate-500"></i> Memoria RAM
+                                            </div>
+                                            <div id="cat-hw-ram" class="text-xs font-bold text-slate-800 mt-1">—</div>
+                                        </div>
+                                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                            <div class="text-[11px] text-slate-400 font-semibold flex items-center gap-1.5">
+                                                <i class="fa-solid fa-display text-slate-500"></i> Tarjeta de Video (GPU)
+                                            </div>
+                                            <div id="cat-hw-gpu" class="text-xs font-bold text-slate-800 mt-1">—</div>
+                                        </div>
+                                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                            <div class="text-[11px] text-slate-400 font-semibold flex items-center gap-1.5">
+                                                <i class="fa-solid fa-hard-drive text-slate-500"></i> Almacenamiento
+                                            </div>
+                                            <div id="cat-hw-storage" class="text-xs font-bold text-slate-800 mt-1">—</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Plazo de Renovación Anexo 7.8 (Sin precios) -->
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <i class="fa-solid fa-calendar-check text-amber-500"></i>
+                                        <div>
+                                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Criterio de Renovación (Anexo 7.8)</span>
+                                            <span class="text-xs font-bold text-slate-800">4 a 5 años de uso según evaluación técnica de TI</span>
+                                        </div>
+                                    </div>
+                                    <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900">
+                                        Estándar IN-AF-01
+                                    </span>
+                                </div>
+
+                                <!-- Aviso guía para la justificación -->
+                                <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 space-y-1">
+                                    <div class="font-bold flex items-center gap-1.5">
+                                        <i class="fa-solid fa-lightbulb text-blue-600"></i>
+                                        <span>¿Cómo fundamentar su petición especial?</span>
+                                    </div>
+                                    <p id="cat-justification-hint" class="text-[11px] text-blue-800 leading-relaxed">
+                                        Indique qué programas utilizará y por qué los componentes listados arriba no son suficientes para ejecutarlos fluidamente.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- SECCIÓN INFERIOR: SEGUIMIENTO DE SOLICITUDES Y RESPUESTAS DE INFORMÁTICA -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center text-xs font-bold">
+                            <i class="fa-solid fa-clipboard-check"></i>
+                        </span>
+                        <div>
+                            <h2 class="font-bold text-slate-800 text-base">Bandeja de Solicitudes Especiales y Respuestas Técnicas de TI</h2>
+                            <p class="text-xs text-slate-500">Revise el estado de las solicitudes enviadas y la ficha de componentes del computador asignado por Informática</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="user-requests-list" class="p-6 space-y-4">
+                    <!-- Renderizado dinámicamente por JS -->
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- ========================================== -->
+        <!-- VISTA 2: ADMINISTRADOR TI (EVALUACIÓN)     -->
+        <!-- ========================================== -->
+        <section id="view-admin" class="hidden space-y-6 fade-in">
+            
+            <!-- Encabezado Admin TI -->
+            <div class="bg-slate-900 rounded-2xl p-5 sm:p-6 text-white shadow-md border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="inline-flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider">
+                        <i class="fa-solid fa-user-check"></i> Sesión Autenticada TI: <span id="admin-header-user">Marcelo Céspedes (Técnico Informático)</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-bold">Panel de Evaluación de Solicitudes Especiales (Anexo 7.1 y 7.10)</h1>
+                    <p class="text-slate-300 text-xs sm:text-sm">
+                        Evalúe los antecedentes técnicos presentados por las jefaturas, apruebe o proponga una configuración adecuada y especifique los componentes exactos del computador para el usuario.
+                    </p>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                    <div class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-center">
+                        <span id="stat-pending" class="text-xl font-extrabold text-amber-400 block">1</span>
+                        <span class="text-[11px] text-slate-400 font-medium">Pendientes</span>
+                    </div>
+                    <div class="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-center">
+                        <span id="stat-resolved" class="text-xl font-extrabold text-emerald-400 block">1</span>
+                        <span class="text-[11px] text-slate-400 font-medium">Evaluadas</span>
+                    </div>
+                    <button onclick="logoutITSession()" class="px-3.5 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-xs font-bold transition flex items-center gap-1.5" title="Cerrar sesión de Informática">
+                        <i class="fa-solid fa-right-from-bracket"></i> Salir de TI
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- COLUMNA IZQUIERDA ADMIN: LISTA DE TICKETS RECIBIDOS (5 cols) -->
+                <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-50 px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+                        <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-inbox text-amber-500"></i> Solicitudes Recibidas en Innova
+                        </h2>
+                        <span class="text-[11px] text-slate-500 font-medium">Clic para evaluar</span>
+                    </div>
+                    <div id="admin-requests-sidebar" class="divide-y divide-slate-100 max-h-[700px] overflow-y-auto">
+                        <!-- Renderizado dinámicamente -->
+                    </div>
+                </div>
+
+                <!-- COLUMNA DERECHA ADMIN: EVALUACIÓN Y ASIGNACIÓN DE COMPONENTES (7 cols) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div id="admin-evaluation-container">
+                        <!-- Renderizado dinámicamente al seleccionar una solicitud -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL DE CONTROL DE ACCESO Y CREDENCIALES (EXCLUSIVO INFORMÁTICA PARA VISTA ADMIN) -->
+    <div id="auth-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden fade-in">
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between border-b border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-user-lock"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base">Control de Acceso y Credenciales Innova</h3>
+                        <p class="text-xs text-slate-400">Verificación de perfil según Alcance y Responsabilidades IN-AF-01</p>
+                    </div>
+                </div>
+                <button onclick="closeAuthModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <!-- Alerta de Acceso Denegado cuando intenta entrar sin credencial de Informática -->
+                <div id="auth-denied-banner" class="hidden rounded-xl bg-rose-50 border-2 border-rose-400 p-4 text-rose-900">
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-hand"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <h4 class="text-xs font-extrabold uppercase tracking-wider text-rose-800">
+                                Acceso Restringido: Exclusivo Departamento de Informática
+                            </h4>
+                            <p id="auth-denied-message" class="text-xs text-rose-700 leading-relaxed">
+                                Su credencial actual no pertenece al Departamento de Informática. Conforme a la Tarea N°2 del procedimiento IN-AF-01, solo usuarios con credencial de <strong>Técnico Informático o Ingeniero de Software</strong> pueden acceder a la vista de evaluación de computadores.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botones de Prueba Rápida de Credenciales -->
+                <div class="space-y-2">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                        Selección rápida de credenciales corporativas para pruebas:
+                    </span>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button type="button" onclick="quickFillCredentials('JEFATURA')" class="p-3 rounded-xl border-2 border-slate-200 hover:border-blue-400 bg-slate-50 hover:bg-blue-50/40 text-left transition group">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-bold text-slate-800 group-hover:text-blue-900"><i class="fa-solid fa-user-tie mr-1 text-blue-600"></i> Credencial Jefatura / Obra</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">Sin acceso Admin</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500">Rodrigo Valdés • Jefe Oficina Técnica (rvaldes@malpo.cl)</p>
+                        </button>
+
+                        <button type="button" onclick="quickFillCredentials('INFORMATICA')" class="p-3 rounded-xl border-2 border-emerald-400 bg-emerald-50/50 hover:bg-emerald-100/60 text-left transition group">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-bold text-emerald-950"><i class="fa-solid fa-user-shield mr-1 text-emerald-600"></i> Credencial Informática TI</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-600 text-white">Acceso Autorizado</span>
+                            </div>
+                            <p class="text-[11px] text-emerald-800">Marcelo Céspedes • Técnico Informático (mcespedes.ti@malpo.cl)</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Formulario de Autenticación -->
+                <form onsubmit="handleAuthSubmit(event)" class="space-y-3.5 pt-2 border-t border-slate-200">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Correo o Usuario Corporativo Malpo *</label>
+                        <input type="email" id="auth-email" required value="mcespedes.ti@malpo.cl" placeholder="usuario@malpo.cl" class="w-full px-3.5 py-2.5 text-xs font-medium rounded-xl border border-slate-300 focus:border-amber-500 outline-none">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Tipo de Credencial / Rol *</label>
+                            <select id="auth-role" required class="w-full px-3 py-2.5 text-xs font-bold rounded-xl border border-slate-300 bg-white focus:border-amber-500 outline-none">
+                                <option value="INFORMATICA">Credencial Informática (Técnico TI / Ing. Software)</option>
+                                <option value="JEFATURA">Credencial Jefatura / Coordinador Solicitante</option>
+                                <option value="COLABORADOR">Credencial Colaborador / Usuario Obra</option>
+                                <option value="GERENCIA">Credencial Gerencia / Administración</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Clave de Acceso Innova *</label>
+                            <input type="password" id="auth-password" required value="TI-Malpo-2026" placeholder="••••••••" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-300 focus:border-amber-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div class="pt-2 flex items-center justify-end gap-2">
+                        <button type="button" onclick="closeAuthModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 text-xs font-extrabold shadow-md transition flex items-center gap-2">
+                            <i class="fa-solid fa-right-to-bracket"></i>
+                            <span>Validar Credencial</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE REFERENCIA: TABLA ANEXO 7.2 DEL DOCUMENTO (SIN PRECIOS) -->
+    <div id="reference-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden fade-in">
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-book text-amber-400 text-lg"></i>
+                    <div>
+                        <h3 class="font-bold text-base">Anexo 7.2 — Categorización de Usuarios y Estándares de Hardware</h3>
+                        <p class="text-xs text-slate-400">Documento oficial IN-AF-01 Asignación de equipamiento TI • Constructora e Inmobiliaria Malpo</p>
+                    </div>
+                </div>
+                <button onclick="toggleReferenceModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-5 text-xs">
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                <th class="p-3.5 font-bold">Categoría</th>
+                                <th class="p-3.5 font-bold">Cargos del Usuario (Anexo 7.2)</th>
+                                <th class="p-3.5 font-bold">Descripción de Funciones</th>
+                                <th class="p-3.5 font-bold">Estándar del Hardware</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <tr>
+                                <td class="p-3.5 font-bold text-slate-900 whitespace-nowrap">7.2.1 Categoría Media</td>
+                                <td class="p-3.5 text-slate-600">Ejecutivo, Encargado de Moldajes / Mantenimiento, Jefe de Bodega, Digitador, Oficina técnica, Analistas, Prevencionistas, Calidad.</td>
+                                <td class="p-3.5 text-slate-600">Carga de trabajo básica o intermedia: ofimática, correos electrónicos, navegación web y uso de sistemas internos como el ERP.</td>
+                                <td class="p-3.5 text-slate-800 font-medium">
+                                    • <strong>Procesador:</strong> INTEL i3 o i5 / AMD RYZEN 3 o 5<br>
+                                    • <strong>Tarjeta de Video:</strong> Integrada<br>
+                                    • <strong>Memoria RAM:</strong> 8GB<br>
+                                    • <strong>Almacenamiento:</strong> 254GB / 512GB
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="p-3.5 font-bold text-blue-900 whitespace-nowrap">7.2.2 Categoría Alta</td>
+                                <td class="p-3.5 text-slate-600">Jefatura, Coordinadores, Supervisor de Obra, Administrador de Obra.</td>
+                                <td class="p-3.5 text-slate-600">Funciones de mayor exigencia: analizar información, visualizar planos, multitarea, reuniones, grandes volúmenes de datos, Power BI y macros complejas de Excel.</td>
+                                <td class="p-3.5 text-slate-800 font-medium">
+                                    • <strong>Procesador:</strong> Intel i5 o Intel i7 / AMD Ryzen 5 o Ryzen 7<br>
+                                    • <strong>Tarjeta de Video:</strong> Integrada o básica<br>
+                                    • <strong>Memoria RAM:</strong> 8 o 16GB<br>
+                                    • <strong>Almacenamiento:</strong> 512GB
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="p-3.5 font-bold text-indigo-900 whitespace-nowrap">7.2.3 Categoría Desarrollador TI</td>
+                                <td class="p-3.5 text-slate-600">Programador, Desarrollador de Aplicaciones.</td>
+                                <td class="p-3.5 text-slate-600">Creación y mantenimiento de aplicativos o integraciones, levantar entornos locales pesados, servidores, bases de datos locales (Prisma) y compilación rápida.</td>
+                                <td class="p-3.5 text-slate-800 font-medium">
+                                    • <strong>Procesador:</strong> Intel i7 / Ryzen 7<br>
+                                    • <strong>Tarjeta de Video:</strong> Integrada o básica<br>
+                                    • <strong>Memoria RAM:</strong> 16GB<br>
+                                    • <strong>Almacenamiento:</strong> 512GB
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="p-3.5 font-bold text-amber-900 whitespace-nowrap">7.2.4 Categoría Gerencial</td>
+                                <td class="p-3.5 text-slate-600">Sub-Gerente, Gerente, Director.</td>
+                                <td class="p-3.5 text-slate-600">Alta movilidad entre oficina corporativa, reuniones de directorio y terreno. Chasis ultraliviano y resistente (magnesio o aluminio), encendido inmediato y alta fidelidad audiovisual.</td>
+                                <td class="p-3.5 text-slate-800 font-medium">
+                                    • <strong>Procesador:</strong> gama alta Intel i7 / AMD Ryzen 7<br>
+                                    • <strong>Tarjeta de Video:</strong> Integrada o Básica<br>
+                                    • <strong>Memoria RAM:</strong> 16GB o 32GB<br>
+                                    • <strong>Almacenamiento:</strong> 512GB o 1TB
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="p-3.5 font-bold text-emerald-900 whitespace-nowrap">7.2.5 Categoría Especial</td>
+                                <td class="p-3.5 text-slate-600">Arquitecto, Dibujante técnico, Topógrafos.</td>
+                                <td class="p-3.5 text-slate-600">Diseño de proyectos y visualización/modificación 3D. Software como AutoCAD, Revit o motores de renderizado que exigen tarjeta gráfica dedicada (GPU) y VRAM.</td>
+                                <td class="p-3.5 text-slate-800 font-medium">
+                                    • <strong>Procesador:</strong> Intel i7 o i9 / AMD Ryzen 7 o Ryzen 9<br>
+                                    • <strong>Tarjeta de Video:</strong> Dedicada (GPU NVIDIA RTX o Quadro)<br>
+                                    • <strong>Memoria RAM:</strong> 32GB<br>
+                                    • <strong>Almacenamiento:</strong> 1TB SSD
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="bg-slate-50 px-6 py-3 border-t border-slate-200 flex justify-end">
+                <button onclick="toggleReferenceModal()" class="px-4 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl">Cerrar Anexo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <div>
+                <strong>Constructora e Inmobiliaria Malpo</strong> • Procedimiento IN-AF-01 Asignación de Equipamiento TI
+            </div>
+            <div>
+                Plazo evaluación Solicitudes Especiales: <strong>10 días hábiles</strong> (Anexo 7.10) • Renovación estándar: <strong>4 a 5 años</strong> (Anexo 7.8)
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- LÓGICA JAVASCRIPT DEL SISTEMA              -->
+    <!-- ========================================== -->
+    <script>
+        // 0. ESTADO DE SESIÓN Y CREDENCIAL ACTIVA (POR DEFECTO INICIA COMO JEFATURA SOLICITANTE)
+        let currentSession = {
+            email: 'rvaldes@malpo.cl',
+            name: 'Rodrigo Valdés (Jefe Oficina Técnica)',
+            roleType: 'JEFATURA', // Solo 'INFORMATICA' tiene permiso para abrir Vista Administrador TI
+            roleLabel: 'Credencial: Jefatura Solicitante'
+        };
+        let pendingViewTransitionAfterAuth = false;
+
+        // 1. BASE DE DATOS DE CATEGORÍAS SEGÚN ANEXO 7.2 DEL DOCUMENTO IN-AF-01 (SIN PRECIOS)
+        const CATEGORIES_DB = {
+            MEDIA: {
+                id: 'MEDIA',
+                name: 'Categoría Media',
+                badgeColor: 'bg-slate-700 text-white',
+                headerBg: 'bg-slate-800',
+                roles: [
+                    'Ejecutivo',
+                    'Encargado de Moldajes / Mantenimiento',
+                    'Encargado de Moldajes',
+                    'Encargado de Mantenimiento',
+                    'Jefe de Bodega',
+                    'Digitador',
+                    'Oficina técnica',
+                    'Analistas',
+                    'Analista',
+                    'Prevencionistas',
+                    'Prevencionista',
+                    'Prevencionista de Riesgos',
+                    'Calidad',
+                    'Encargado de Calidad'
+                ],
+                keywords: ['ejecutivo', 'moldaje', 'mantenimiento', 'bodega', 'digitador', 'oficina tecnica', 'oficina técnica', 'analista', 'prevencionista', 'calidad'],
+                description: 'Corresponde a funciones con una carga de trabajo básica o intermedia, que incluyen ofimática, gestión de correos electrónicos, navegación web y uso de sistemas internos, como el ERP.',
+                hardware: {
+                    cpu: 'INTEL i3 o i5 / AMD RYZEN 3 o 5',
+                    gpu: 'Integrada',
+                    ram: '8GB',
+                    storage: '254GB / 512GB'
+                },
+                hint: 'Su cargo tiene asignado 8GB de RAM y tarjeta de video integrada para tareas de ofimática y ERP. Para solicitar un equipo superior, debe justificar qué software técnico (ej. AutoCAD, Revit, Power BI masivo) colapsa los 8GB de RAM o exige tarjeta gráfica dedicada.'
+            },
+            ALTA: {
+                id: 'ALTA',
+                name: 'Categoría Alta',
+                badgeColor: 'bg-blue-700 text-white',
+                headerBg: 'bg-blue-900',
+                roles: [
+                    'Jefatura',
+                    'Coordinadores',
+                    'Coordinador',
+                    'Supervisor de Obra',
+                    'Administrador de Obra'
+                ],
+                keywords: ['jefatura', 'jefe', 'coordinador', 'supervisor de obra', 'supervisor', 'administrador de obra', 'administrador'],
+                description: 'Destinada a funciones de mayor exigencia que requieren analizar información, visualizar planos, ejecutar varias tareas simultáneamente, participar en reuniones y procesar grandes volúmenes de datos (Power BI y macros complejas de Excel).',
+                hardware: {
+                    cpu: 'Intel i5 o Intel i7 / AMD Ryzen 5 o Ryzen 7',
+                    gpu: 'Integrada o básica',
+                    ram: '8 o 16GB',
+                    storage: '512GB'
+                },
+                hint: 'Su categoría contempla visualización de planos 2D y Power BI con gráfica integrada/básica y hasta 16GB RAM. Si requiere modelado 3D BIM pesado, coordinación Navisworks o 32GB RAM, fundamente por qué la GPU integrada o los 16GB son insuficientes.'
+            },
+            DESARROLLADOR_TI: {
+                id: 'DESARROLLADOR_TI',
+                name: 'Categoría Desarrollador TI',
+                badgeColor: 'bg-indigo-700 text-white',
+                headerBg: 'bg-indigo-900',
+                roles: [
+                    'Programador',
+                    'Desarrollador de Aplicaciones',
+                    'Desarrollador',
+                    'Ingeniero de Software'
+                ],
+                keywords: ['programador', 'desarrollador', 'software', 'fullstack', 'backend', 'frontend'],
+                description: 'La creación y mantenimiento de aplicativos o integraciones requiere levantar entornos locales pesados, ejecutar servidores, renderizar interfaces, gestionar bases de datos locales (como Prisma) y reducir tiempos de compilación y despliegue.',
+                hardware: {
+                    cpu: 'Intel i7 / Ryzen 7',
+                    gpu: 'Integrada o básica',
+                    ram: '16GB',
+                    storage: '512GB'
+                },
+                hint: 'Su estándar ya incluye Intel i7 / Ryzen 7 y 16GB RAM. Fundamente si requiere 32GB RAM, 1TB SSD o GPU dedicada por uso simultáneo de múltiples contenedores Docker, máquinas virtuales o compilaciones pesadas.'
+            },
+            GERENCIAL: {
+                id: 'GERENCIAL',
+                name: 'Categoría Gerencial',
+                badgeColor: 'bg-amber-600 text-slate-950',
+                headerBg: 'bg-slate-900',
+                roles: [
+                    'Sub-Gerente',
+                    'Subgerente',
+                    'Gerente',
+                    'Director'
+                ],
+                keywords: ['sub-gerente', 'subgerente', 'gerente', 'director'],
+                description: 'Alta movilidad entre oficina corporativa, directorio y visitas a terreno. Chasis ultraliviano y resistente (magnesio o aluminio), encendido inmediato, fiabilidad total y alta fidelidad audiovisual para videoconferencias.',
+                hardware: {
+                    cpu: 'Gama alta Intel i7 / AMD Ryzen 7',
+                    gpu: 'Integrada o Básica',
+                    ram: '16GB o 32GB',
+                    storage: '512GB o 1TB (Chasis Magnesio/Aluminio)'
+                },
+                hint: 'Su categoría contempla equipos ultralivianos de gama alta con gráfica integrada. Si necesita estación gráfica dedicada o requerimientos especiales, detalle el software y motivo técnico.'
+            },
+            ESPECIAL: {
+                id: 'ESPECIAL',
+                name: 'Categoría Especial',
+                badgeColor: 'bg-emerald-700 text-white',
+                headerBg: 'bg-emerald-900',
+                roles: [
+                    'Arquitecto',
+                    'Dibujante técnico',
+                    'Topógrafos',
+                    'Topógrafo'
+                ],
+                keywords: ['arquitecto', 'dibujante', 'topografo', 'topógrafo', 'bim', 'proyectista'],
+                description: 'Diseño de proyectos y visualización/modificación 3D sin retrasos. Software como AutoCAD, Revit o motores de renderizado requieren obligatoriamente tarjeta gráfica (GPU) dedicada y memoria de video (VRAM) para modelar fluidamente.',
+                hardware: {
+                    cpu: 'Intel i7 o i9 / AMD Ryzen 7 o Ryzen 9',
+                    gpu: 'Dedicada (GPU NVIDIA RTX o Quadro)',
+                    ram: '32GB',
+                    storage: '1TB SSD'
+                },
+                hint: 'Su cargo ya pertenece a la Categoría Especial (i7/i9, GPU dedicada RTX o Quadro, 32GB RAM, 1TB SSD). Si requiere una configuración superior (ej. 64GB RAM o 2TB SSD para fotogrametría con drones o nubes de puntos), fundamente el volumen de archivos.'
+            }
+        };
+
+        // Plantillas rápidas de hardware para que el Administrador TI asigne en 1 clic (Sin precios)
+        const ADMIN_HARDWARE_PRESETS = {
+            UPGRADE_ALTA_16GB: {
+                label: 'Upgrade a Cat. Alta (i7 / 16GB RAM / 512GB)',
+                cpu: 'Intel Core i7 / AMD Ryzen 7',
+                ram: '16GB DDR4/DDR5 (Dual Channel)',
+                gpu: 'Tarjeta de Video Integrada o Básica',
+                storage: '512GB SSD NVMe',
+                extras: 'Pantalla 15.6" FHD IPS Antirreflejo • Chasis corporativo',
+                assignedCategoryLabel: 'Categoría Alta (Anexo 7.2.2)'
+            },
+            WORKSTATION_BIM_RTX: {
+                label: 'Estación de Trabajo Cat. Especial BIM/CAD (i7/i9 + RTX + 32GB)',
+                cpu: 'Intel Core i7 o i9 / AMD Ryzen 7 o 9 (Alto Rendimiento)',
+                ram: '32GB DDR5',
+                gpu: 'Dedicada GPU NVIDIA RTX / Quadro (8GB VRAM)',
+                storage: '1TB SSD NVMe PCIe Gen4',
+                extras: 'Estación de Trabajo 16" FHD+, Refrigeración Dual para modelado 3D',
+                assignedCategoryLabel: 'Categoría Especial (Anexo 7.2.5)'
+            },
+            DEV_PRO_32GB: {
+                label: 'Desarrollador TI Avanzado (Ryzen 7/i7 + 32GB RAM + 1TB)',
+                cpu: 'Intel Core i7 / AMD Ryzen 7 PRO',
+                ram: '32GB DDR5 (Optimizado para Entornos Locales / Docker / Prisma)',
+                gpu: 'Integrada de alto desempeño',
+                storage: '1TB SSD NVMe',
+                extras: 'Soporte multipantalla HDMI + USB-C, Batería larga duración',
+                assignedCategoryLabel: 'Excepción Desarrollador TI Avanzado'
+            },
+            MANTENER_MEDIA: {
+                label: 'Mantener Estándar Categoría Media (i5 / 8GB / 512GB)',
+                cpu: 'INTEL i3 o i5 / AMD RYZEN 3 o 5',
+                ram: '8GB DDR4',
+                gpu: 'Tarjeta de Video Integrada',
+                storage: '254GB / 512GB SSD',
+                extras: 'Configuración base ofimática y ERP corporativo',
+                assignedCategoryLabel: 'Se Mantiene Categoría Media (Anexo 7.2.1)'
+            }
+        };
+
+        // Estado actual en el formulario de usuario
+        let currentDetectedCategory = null;
+        let selectedSoftwareChips = new Set();
+        let activeAdminRequestId = 'REQ-102';
+
+        // Solicitudes iniciales precargadas (Sin precios)
+        let requestsStore = [
+            {
+                id: 'REQ-102',
+                ticket: '#TK-2026-814',
+                createdAt: '26/10/2026 09:15',
+                userName: 'Sebastián Morales Tapia',
+                managerName: 'Gonzalo Rojas (Jefe Oficina Técnica)',
+                department: 'Obra Parque Río Claro - Talca',
+                roleInput: 'Oficina técnica',
+                assignedCategoryKey: 'MEDIA',
+                assignedCategoryName: 'Categoría Media',
+                standardHardware: { ...CATEGORIES_DB.MEDIA.hardware },
+                apps: 'Autodesk Revit 2026, AutoCAD 2D/3D, Navisworks Manage y planillas de cubicación pesadas en Excel con vínculos dinámicos.',
+                justification: 'Al cargo de Oficina Técnica se le asigna automáticamente Categoría Media (8GB de RAM y tarjeta de video integrada). Sin embargo, en esta obra debo realizar la coordinación BIM 3D de especialidades sanitarias y estructurales en Revit y Navisworks. Con 8GB de RAM y sin tarjeta de video dedicada con VRAM, el modelo tridimensional se congela al rotar vistas y cierra el programa por falta de memoria.',
+                status: 'PENDIENTE',
+                adminEvaluation: null
+            },
+            {
+                id: 'REQ-101',
+                ticket: '#TK-2026-790',
+                createdAt: '23/10/2026 16:40',
+                userName: 'Valentina Muñoz Castro',
+                managerName: 'Mauricio Carreño (Coordinador de Auditoría)',
+                department: 'Control y Procesos - Oficina Central',
+                roleInput: 'Analistas',
+                assignedCategoryKey: 'MEDIA',
+                assignedCategoryName: 'Categoría Media',
+                standardHardware: { ...CATEGORIES_DB.MEDIA.hardware },
+                apps: 'Power BI Desktop (modelos de datos de 12 obras simultáneas), SQL Server Management Studio y Excel con Macros VBA de conciliación.',
+                justification: 'Mi cargo de Analista pertenece a Categoría Media con 8GB de RAM y procesador básico. Actualmente proceso cruces de costos del ERP y modelos de inteligencia de negocios en Power BI con más de 2 millones de filas. Los 8GB de RAM llegan al 100% de consumo provocando bloqueos al actualizar consultas DAX y ejecutar macros de auditoría.',
+                status: 'ALTERNATIVA',
+                adminEvaluation: {
+                    evaluator: 'Marcelo Céspedes (Técnico Informático)',
+                    evaluatedAt: '24/10/2026 11:20',
+                    decisionLabel: 'Propuesta Alternativa: Configuración Categoría Alta',
+                    reviewDate: '2027-10-24',
+                    recommendedHardware: {
+                        cpu: 'Intel Core i7 / AMD Ryzen 7',
+                        ram: '16GB RAM (Ampliado desde 8GB por carga en Power BI)',
+                        gpu: 'Integrada o básica',
+                        storage: '512GB SSD NVMe',
+                        extras: 'Chasis 15.6" FHD IPS + Teclado numérico para planillas',
+                        assignedCategoryLabel: 'Categoría Alta (Anexo 7.2.2)'
+                    },
+                    comments: 'Se valida técnicamente que el modelo de datos en Power BI y las macros de consolidación superan los 8GB de RAM del estándar de Categoría Media. No requiere tarjeta de video dedicada RTX (propia de Categoría Especial), pero sí se autoriza un equipo con los componentes de Categoría Alta (Intel i7 / Ryzen 7 + 16GB RAM + 512GB SSD) conforme al Anexo 7.1 y 7.10.'
+                }
+            }
+        ];
+
+        // Normalizar texto (quitar tildes y pasar a minúsculas)
+        function normalizeStr(str) {
+            return (str || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .trim();
+        }
+
+        // 2. DETECCIÓN AUTOMÁTICA DE CATEGORÍA AL ESCRIBIR EL CARGO
+        function detectCategoryFromRole(roleValue) {
+            const cleanInput = normalizeStr(roleValue);
+            const card = document.getElementById('assigned-category-card');
+            const emptyState = document.getElementById('cat-empty-state');
+            const activeContent = document.getElementById('cat-active-content');
+            const headerBanner = document.getElementById('cat-header-banner');
+
+            if (!cleanInput) {
+                currentDetectedCategory = null;
+                emptyState.classList.remove('hidden');
+                activeContent.classList.add('hidden');
+                document.getElementById('cat-title').textContent = 'Esperando ingreso de cargo...';
+                headerBanner.className = 'bg-slate-800 text-white px-6 py-4 flex items-center justify-between transition-colors';
+                evaluateJustificationRealtime();
+                return;
+            }
+
+            let matchedCat = null;
+
+            // Primero coincidencia exacta o parcial con la lista de cargos oficial del Anexo 7.2
+            for (const key in CATEGORIES_DB) {
+                const cat = CATEGORIES_DB[key];
+                const exactRoleMatch = cat.roles.some(r => normalizeStr(r) === cleanInput);
+                if (exactRoleMatch) {
+                    matchedCat = cat;
+                    break;
+                }
+            }
+
+            // Si no es exacta, buscar por palabras clave (priorizando subgerente antes que gerente, supervisor, etc.)
+            if (!matchedCat) {
+                const priorityOrder = ['GERENCIAL', 'ESPECIAL', 'DESARROLLADOR_TI', 'ALTA', 'MEDIA'];
+                for (const key of priorityOrder) {
+                    const cat = CATEGORIES_DB[key];
+                    if (cat.keywords.some(kw => cleanInput.includes(normalizeStr(kw)))) {
+                        matchedCat = cat;
+                        break;
+                    }
+                }
+            }
+
+            // Si escribe un cargo administrativo u operativo no listado, por defecto se informa Categoría Media (estándar base de ingreso)
+            let isFallback = false;
+            if (!matchedCat && cleanInput.length >= 3) {
+                matchedCat = CATEGORIES_DB.MEDIA;
+                isFallback = true;
+            }
+
+            if (matchedCat) {
+                currentDetectedCategory = matchedCat;
+                emptyState.classList.add('hidden');
+                activeContent.classList.remove('hidden');
+
+                headerBanner.className = `${matchedCat.headerBg} text-white px-6 py-4 flex items-center justify-between transition-colors`;
+                document.getElementById('cat-title').textContent = matchedCat.name;
+                document.getElementById('cat-detected-role').textContent = isFallback 
+                    ? `${roleValue} (Asimilado a Cat. Media)` 
+                    : roleValue;
+                document.getElementById('cat-description').textContent = matchedCat.description;
+                document.getElementById('cat-hw-cpu').textContent = matchedCat.hardware.cpu;
+                document.getElementById('cat-hw-ram').textContent = matchedCat.hardware.ram;
+                document.getElementById('cat-hw-gpu').textContent = matchedCat.hardware.gpu;
+                document.getElementById('cat-hw-storage').textContent = matchedCat.hardware.storage;
+                document.getElementById('cat-justification-hint').textContent = matchedCat.hint;
+            }
+
+            evaluateJustificationRealtime();
+        }
+
+        function setQuickRole(roleName) {
+            const input = document.getElementById('req-role-input');
+            input.value = roleName;
+            detectCategoryFromRole(roleName);
+        }
+
+        function clearRoleInput() {
+            const input = document.getElementById('req-role-input');
+            input.value = '';
+            detectCategoryFromRole('');
+            input.focus();
+        }
+
+        // Selección rápida de chips de software
+        function toggleSoftwareChip(softwareName) {
+            const appsInput = document.getElementById('req-apps');
+            const buttons = document.querySelectorAll('.sw-chip');
+
+            if (selectedSoftwareChips.has(softwareName)) {
+                selectedSoftwareChips.delete(softwareName);
+            } else {
+                selectedSoftwareChips.add(softwareName);
+            }
+
+            // Actualizar aspecto visual de los botones
+            buttons.forEach(btn => {
+                if (selectedSoftwareChips.has(btn.dataset.sw)) {
+                    btn.className = 'sw-chip text-xs px-2.5 py-1 rounded-lg border border-amber-500 bg-amber-500 text-slate-950 font-bold transition shadow-xs';
+                } else {
+                    btn.className = 'sw-chip text-xs px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition';
+                }
+            });
+
+            // Insertar en el campo de texto si no está presente
+            let currentText = appsInput.value.trim();
+            if (selectedSoftwareChips.has(softwareName)) {
+                if (!normalizeStr(currentText).includes(normalizeStr(softwareName))) {
+                    appsInput.value = currentText ? `${currentText}, ${softwareName}` : softwareName;
+                }
+            }
+            evaluateJustificationRealtime();
+        }
+
+        // 3. VALIDADOR ESTRICTO DE FUNDAMENTACIÓN TÉCNICA (ANEXO 7.1 Y 7.10)
+        function validateSpecialRequest() {
+            const roleVal = document.getElementById('req-role-input').value.trim();
+            const appsVal = document.getElementById('req-apps').value.trim();
+            const justVal = document.getElementById('req-justification').value.trim();
+
+            const normApps = normalizeStr(appsVal);
+            const normJust = normalizeStr(justVal);
+
+            // Listado de software o herramientas técnicas reconocidas
+            const softwareKeywords = [
+                'autocad', 'revit', 'bim', 'civil 3d', 'civil3d', 'navisworks', 'lumion', 'v-ray', 'vray', 'enscape',
+                'sketchup', '3ds max', 'archicad', 'power bi', 'powerbi', 'sql', 'macros', 'vba', 'excel', 'erp',
+                'docker', 'prisma', 'node', 'python', 'visual studio', 'android studio', 'gis', 'qgis', 'arcgis',
+                'topografia', 'nube de puntos', 'photoshop', 'illustrator', 'premiere', 'sap', 'primavera', 'project',
+                'maquina virtual', 'virtualbox', 'vmware', 'render', 'modelado'
+            ];
+
+            // Listado de argumentos técnicos de por qué el hardware estándar no sirve
+            const hardwareLimitationKeywords = [
+                'ram', '8gb', '8 gb', '16gb', '16 gb', '32gb', 'memoria', 'gpu', 'tarjeta grafica', 'tarjeta de video',
+                'integrada', 'dedicada', 'vram', 'rtx', 'quadro', 'procesador', 'cpu', 'i3', 'i5', 'ryzen', 'nucleos',
+                'almacenamiento', 'ssd', 'disco', '254gb', '512gb', '1tb', 'renderizado', 'compilacion', 'lento',
+                'congela', 'cuelga', 'insuficiente', 'capacidad', 'cuello de botella', 'graficos', '3d', 'planos',
+                'volumen de datos', 'filas', 'pesado', 'simultaneo', 'multitarea', 'chasis', 'bateria', 'terreno'
+            ];
+
+            // Frases vagas que por sí solas son rechazadas
+            const vaguePhrases = [
+                'porque si', 'necesito uno mejor', 'es muy lento', 'quiero un computador mejor',
+                'no me gusta', 'para trabajar mejor', 'para trabajar mas rapido', 'el actual es malo'
+            ];
+
+            const hasRoleAndCat = Boolean(roleVal && currentDetectedCategory);
+            const hasAppsSpecified = appsVal.length >= 10 && (softwareKeywords.some(k => normApps.includes(k)) || appsVal.split(/\s+/).length >= 3);
+            
+            const wordsInJustification = justVal ? justVal.split(/\s+/).filter(Boolean).length : 0;
+            const hasMinLength = justVal.length >= 80 && wordsInJustification >= 15;
+            const mentionsHardwareLimitation = hardwareLimitationKeywords.some(k => normJust.includes(k));
+            const isOnlyVague = vaguePhrases.some(p => normJust === p) || wordsInJustification < 8;
+
+            const errors = [];
+            if (!hasRoleAndCat) {
+                errors.push('Debe ingresar el cargo del colaborador para determinar su categoría base asignada (Anexo 7.2).');
+            }
+            if (!hasAppsSpecified) {
+                errors.push('Debe especificar claramente qué aplicaciones o software utilizará (ej. AutoCAD, Revit, Power BI, motores de render, Docker, macros complejas, etc.).');
+            }
+            if (!mentionsHardwareLimitation) {
+                errors.push(`Debe argumentar técnicamente por qué el hardware estándar de su ${currentDetectedCategory ? currentDetectedCategory.name : 'categoría'} (${currentDetectedCategory ? currentDetectedCategory.hardware.ram + ', ' + currentDetectedCategory.hardware.gpu : 'RAM, GPU o Procesador'}) no es suficiente para sus funciones.`);
+            }
+            if (!hasMinLength || isOnlyVague) {
+                errors.push(`La fundamentación es demasiado breve o genérica (${wordsInJustification} palabras actuales). Debe redactar un argumento técnico completo de al menos 15 palabras y 80 caracteres explicando la necesidad operativa.`);
+            }
+
+            return {
+                isValid: errors.length === 0,
+                errors,
+                criteria: {
+                    role: hasRoleAndCat,
+                    apps: hasAppsSpecified,
+                    tech: mentionsHardwareLimitation,
+                    length: hasMinLength && !isOnlyVague
+                },
+                charCount: justVal.length,
+                wordCount: wordsInJustification
+            };
+        }
+
+        // Actualiza los indicadores visuales mientras el usuario escribe
+        function evaluateJustificationRealtime() {
+            const result = validateSpecialRequest();
+            
+            // Contador de caracteres
+            const charCounter = document.getElementById('char-counter');
+            charCounter.textContent = `${result.charCount} / mín. 80 caracteres (${result.wordCount} palabras)`;
+            charCounter.className = result.charCount >= 80 
+                ? 'text-[11px] font-mono font-bold text-emerald-600' 
+                : 'text-[11px] font-mono text-slate-400';
+
+            // Actualizar checklist de 4 puntos
+            updateCriterionItem('crit-role', result.criteria.role, 'Cargo identificado con categoría asignada');
+            updateCriterionItem('crit-apps', result.criteria.apps, 'Especifica software o aplicaciones concretas');
+            updateCriterionItem('crit-tech', result.criteria.tech, 'Argumenta limitación técnica del hardware base (RAM, GPU, CPU)');
+            updateCriterionItem('crit-length', result.criteria.length, 'Desarrollo suficiente y válido (mín. 15 palabras / 80 caract.)');
+
+            const completedCount = Object.values(result.criteria).filter(Boolean).length;
+            const pct = completedCount * 25;
+
+            const bar = document.getElementById('readiness-bar');
+            const pctLabel = document.getElementById('readiness-percentage');
+            const livePill = document.getElementById('validation-live-pill');
+
+            bar.style.width = `${pct}%`;
+            pctLabel.textContent = `${pct}% completado`;
+
+            if (pct === 100) {
+                bar.className = 'h-full bg-emerald-500 transition-all duration-300';
+                pctLabel.className = 'font-bold text-emerald-600';
+                livePill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+                livePill.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> Fundamentación Válida';
+            } else if (pct >= 50) {
+                bar.className = 'h-full bg-amber-500 transition-all duration-300';
+                pctLabel.className = 'font-bold text-amber-600';
+                livePill.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+                livePill.textContent = 'Fundamentación en progreso...';
+            } else {
+                bar.className = 'h-full bg-rose-500 transition-all duration-300';
+                pctLabel.className = 'font-bold text-rose-600';
+                livePill.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
+                livePill.textContent = 'Fundamentación incompleta';
+            }
+        }
+
+        function updateCriterionItem(elementId, passed, text) {
+            const el = document.getElementById(elementId);
+            if (passed) {
+                el.className = 'flex items-center gap-1.5 text-emerald-700 font-semibold';
+                el.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-500"></i> <span>${text}</span>`;
+            } else {
+                el.className = 'flex items-center gap-1.5 text-slate-500';
+                el.innerHTML = `<i class="fa-regular fa-circle text-slate-400"></i> <span>${text}</span>`;
+            }
+        }
+
+        // Escenarios de demostración en 1 clic (Fundamentación Incompleta vs Válida)
+        function loadDemoScenario(type) {
+            document.getElementById('incomplete-alert').classList.add('hidden');
+            document.getElementById('success-alert').classList.add('hidden');
+
+            if (type === 'invalid') {
+                document.getElementById('req-user-name').value = 'Pedro Soto Alarcón';
+                document.getElementById('req-manager-name').value = 'Carlos Mena (Jefe de Obra)';
+                document.getElementById('req-ticket').value = '2026-881';
+                document.getElementById('req-department').value = 'Obra Mirador del Maule';
+                setQuickRole('Digitador');
+                document.getElementById('req-apps').value = 'Programas varios';
+                document.getElementById('req-justification').value = 'Necesito un computador más rápido porque el de mi categoría no me sirve para trabajar bien.';
+                evaluateJustificationRealtime();
+                // Disparar validación para mostrar inmediatamente el mensaje de Fundamentación Incompleta
+                handleUserSubmit(new Event('submit'));
+            } else {
+                document.getElementById('req-user-name').value = 'Daniela Fuentes Riquelme';
+                document.getElementById('req-manager-name').value = 'Álvaro Lillo / Jefatura Técnica';
+                document.getElementById('req-ticket').value = '2026-895';
+                document.getElementById('req-department').value = 'Oficina Técnica - Proyecto Edificio Centro Talca';
+                setQuickRole('Oficina técnica');
+                document.getElementById('req-apps').value = 'Autodesk Revit 2026 (BIM), AutoCAD Civil 3D, Navisworks Manage y Microsoft Excel con macros de cubicación.';
+                document.getElementById('req-justification').value = 'El cargo de Oficina Técnica tiene asignada automáticamente la Categoría Media (Procesador i3/i5, 8 GB de RAM y tarjeta gráfica integrada). Sin embargo, mis funciones en este proyecto exigen modelado y coordinación BIM 3D en Revit y revisión de interferencias en Navisworks. Los 8 GB de RAM y la ausencia de una tarjeta de video dedicada (GPU NVIDIA RTX con VRAM propia) provocan cierres inesperados y tiempos de carga excesivos al abrir el modelo estructural del edificio.';
+                evaluateJustificationRealtime();
+            }
+        }
+
+        // 4. ENVÍO DEL FORMULARIO POR EL USUARIO
+        function handleUserSubmit(event) {
+            if (event && event.preventDefault) event.preventDefault();
+
+            const userName = document.getElementById('req-user-name').value.trim();
+            const managerName = document.getElementById('req-manager-name').value.trim();
+            const ticketNum = document.getElementById('req-ticket').value.trim();
+            const department = document.getElementById('req-department').value.trim();
+            const roleInput = document.getElementById('req-role-input').value.trim();
+            const apps = document.getElementById('req-apps').value.trim();
+            const justification = document.getElementById('req-justification').value.trim();
+
+            const validation = validateSpecialRequest();
+            const incompleteAlert = document.getElementById('incomplete-alert');
+            const reasonsList = document.getElementById('incomplete-reasons-list');
+            const successAlert = document.getElementById('success-alert');
+
+            // Verificar campos básicos de identificación
+            const missingIdentity = [];
+            if (!userName) missingIdentity.push('Ingrese el nombre del colaborador beneficiario.');
+            if (!managerName) missingIdentity.push('Ingrese el nombre de la jefatura solicitante (Requisito Tarea N°1).');
+            if (!ticketNum) missingIdentity.push('Ingrese el número de Ticket de la plataforma Innova.');
+            if (!department) missingIdentity.push('Indique el Departamento u Obra correspondiente.');
+
+            const allErrors = [...missingIdentity, ...validation.errors];
+
+            if (allErrors.length > 0) {
+                successAlert.classList.add('hidden');
+                reasonsList.innerHTML = allErrors.map(err => `<li>${err}</li>`).join('');
+                incompleteAlert.classList.remove('hidden');
+                incompleteAlert.classList.remove('shake');
+                void incompleteAlert.offsetWidth; // reflow para animación
+                incompleteAlert.classList.add('shake');
+                incompleteAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            // Si todo es válido, guardar la nueva solicitud para que la evalúe el Administrador TI
+            incompleteAlert.classList.add('hidden');
+
+            const newId = 'REQ-' + (100 + requestsStore.length + 1);
+            const now = new Date();
+            const formattedDate = now.toLocaleDateString('es-CL') + ' ' + now.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+
+            const newRequest = {
+                id: newId,
+                ticket: ticketNum.startsWith('#TK-') ? ticketNum : `#TK-${ticketNum}`,
+                createdAt: formattedDate,
+                userName,
+                managerName,
+                department,
+                roleInput,
+                assignedCategoryKey: currentDetectedCategory.id,
+                assignedCategoryName: currentDetectedCategory.name,
+                standardHardware: { ...currentDetectedCategory.hardware },
+                apps,
+                justification,
+                status: 'PENDIENTE',
+                adminEvaluation: null
+            };
+
+            requestsStore.unshift(newRequest);
+            activeAdminRequestId = newRequest.id;
+
+            // Mostrar confirmación
+            successAlert.classList.remove('hidden');
+            successAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            // Actualizar vistas y contadores
+            renderUserRequestsList();
+            renderAdminView();
+            updateBadges();
+        }
+
+        // 5. RENDERIZAR LISTA DE SOLICITUDES EN LA VISTA DE USUARIO
+        function renderUserRequestsList() {
+            const container = document.getElementById('user-requests-list');
+            if (requestsStore.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">No hay solicitudes registradas aún.</p>`;
+                return;
+            }
+
+            container.innerHTML = requestsStore.map(req => {
+                let statusBadge = '';
+                if (req.status === 'PENDIENTE') {
+                    statusBadge = `<span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 flex items-center gap-1.5"><i class="fa-regular fa-hourglass-half"></i> En Evaluación por TI (Plazo máx. 10 días hábiles)</span>`;
+                } else if (req.status === 'APROBADA' || req.status === 'ALTERNATIVA') {
+                    statusBadge = `<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> Evaluada por TI: Computador Especial Asignado</span>`;
+                } else {
+                    statusBadge = `<span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300 flex items-center gap-1.5"><i class="fa-solid fa-circle-xmark"></i> Se Mantiene Estándar de Categoría</span>`;
+                }
+
+                const evalSection = req.adminEvaluation ? `
+                    <div class="mt-4 pt-4 border-t border-slate-200 bg-emerald-50/60 rounded-xl p-4 border border-emerald-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-laptop-medical"></i>
+                                </span>
+                                <div>
+                                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-950">Respuesta Oficial del Departamento de Informática</h4>
+                                    <p class="text-[11px] text-emerald-800">Evaluado por: <strong>${req.adminEvaluation.evaluator}</strong> • Fecha: ${req.adminEvaluation.evaluatedAt} • Revisión excepción: ${req.adminEvaluation.reviewDate}</p>
+                                </div>
+                            </div>
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-900 self-start sm:self-auto">
+                                ${req.adminEvaluation.decisionLabel}
+                            </span>
+                        </div>
+
+                        <!-- Componentes del Computador Adecuado Asignado por TI -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 mb-3">
+                            <div class="bg-white p-2.5 rounded-xl border border-emerald-200/80">
+                                <span class="text-[10px] font-bold uppercase text-slate-400 block">Procesador Asignado</span>
+                                <span class="text-xs font-bold text-slate-900">${req.adminEvaluation.recommendedHardware.cpu}</span>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-xl border border-emerald-200/80">
+                                <span class="text-[10px] font-bold uppercase text-slate-400 block">Memoria RAM Asignada</span>
+                                <span class="text-xs font-bold text-slate-900">${req.adminEvaluation.recommendedHardware.ram}</span>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-xl border border-emerald-200/80">
+                                <span class="text-[10px] font-bold uppercase text-slate-400 block">Tarjeta de Video (GPU)</span>
+                                <span class="text-xs font-bold text-slate-900">${req.adminEvaluation.recommendedHardware.gpu}</span>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-xl border border-emerald-200/80">
+                                <span class="text-[10px] font-bold uppercase text-slate-400 block">Almacenamiento SSD</span>
+                                <span class="text-xs font-bold text-slate-900">${req.adminEvaluation.recommendedHardware.storage}</span>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-xl border border-emerald-200/80">
+                                <span class="text-[10px] font-bold uppercase text-slate-400 block">Chasis / Características</span>
+                                <span class="text-xs font-bold text-slate-900">${req.adminEvaluation.recommendedHardware.extras}</span>
+                            </div>
+                            <div class="bg-white p-2.5 rounded-xl border border-emerald-200/80">
+                                <span class="text-[10px] font-bold uppercase text-slate-400 block">Estándar Técnico Asignado</span>
+                                <span class="text-xs font-extrabold text-emerald-800">${req.adminEvaluation.recommendedHardware.assignedCategoryLabel || 'Configuración Especial TI'}</span>
+                            </div>
+                        </div>
+
+                        <div class="text-xs text-slate-700 bg-white p-3 rounded-xl border border-emerald-200">
+                            <strong class="text-slate-900">Observaciones Técnicas de TI:</strong> ${req.adminEvaluation.comments}
+                        </div>
+                    </div>
+                ` : `
+                    <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-xs text-slate-500"><i class="fa-solid fa-lock text-amber-500 mr-1"></i> Pendiente de revisión por el Departamento de Informática (Requiere credencial TI).</span>
+                        <button onclick="openRequestInAdmin('${req.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-400 text-xs font-bold transition">
+                            Evaluar en Vista Administrador TI →
+                        </button>
+                    </div>
+                `;
+
+                return `
+                    <div class="rounded-2xl border border-slate-200 p-4 sm:p-5 bg-slate-50/40 hover:bg-white transition shadow-2xs">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-3 border-b border-slate-200/80">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-mono text-xs font-bold bg-slate-900 text-amber-400 px-2.5 py-1 rounded-lg">${req.ticket}</span>
+                                <h3 class="font-bold text-sm text-slate-900">${req.userName}</h3>
+                                <span class="text-xs text-slate-500">• Cargo: <strong class="text-slate-800">${req.roleInput}</strong></span>
+                                <span class="text-xs px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 font-semibold">Base: ${req.assignedCategoryName}</span>
+                            </div>
+                            ${statusBadge}
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 text-xs">
+                            <div>
+                                <span class="font-bold text-slate-700 block mb-0.5">Aplicaciones Solicitadas:</span>
+                                <p class="text-slate-600">${req.apps}</p>
+                            </div>
+                            <div>
+                                <span class="font-bold text-slate-700 block mb-0.5">Fundamentación Técnica Presentada:</span>
+                                <p class="text-slate-600">${req.justification}</p>
+                            </div>
+                        </div>
+
+                        ${evalSection}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 6. RENDERIZAR VISTA ADMINISTRADOR TI (SIDEBAR + PANEL DE RESPUESTA)
+        function renderAdminView() {
+            const sidebar = document.getElementById('admin-requests-sidebar');
+            
+            sidebar.innerHTML = requestsStore.map(req => {
+                const isSelected = req.id === activeAdminRequestId;
+                const badge = req.status === 'PENDIENTE'
+                    ? `<span class="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded-full bg-amber-100 text-amber-800 border border-amber-300">Pendiente Evaluación</span>`
+                    : `<span class="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">Evaluada</span>`;
+
+                return `
+                    <button type="button" onclick="selectAdminRequest('${req.id}')" class="w-full text-left p-4 transition flex flex-col gap-1.5 ${isSelected ? 'bg-amber-50/90 border-l-4 border-l-amber-500' : 'hover:bg-slate-50'}">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-xs font-bold text-slate-900">${req.ticket} <span class="text-slate-400 font-normal">(${req.id})</span></span>
+                            ${badge}
+                        </div>
+                        <div class="font-bold text-sm text-slate-800">${req.userName}</div>
+                        <div class="flex items-center justify-between text-xs text-slate-500">
+                            <span>Cargo: <strong class="text-slate-700">${req.roleInput}</strong> (${req.assignedCategoryName})</span>
+                            <span>${req.createdAt.split(' ')[0]}</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            renderAdminEvaluationPanel();
+        }
+
+        function selectAdminRequest(reqId) {
+            activeAdminRequestId = reqId;
+            renderAdminView();
+        }
+
+        function openRequestInAdmin(reqId) {
+            activeAdminRequestId = reqId;
+            attemptAdminAccess();
+        }
+
+        function renderAdminEvaluationPanel() {
+            const container = document.getElementById('admin-evaluation-container');
+            const req = requestsStore.find(r => r.id === activeAdminRequestId) || requestsStore[0];
+
+            if (!req) {
+                container.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">Seleccione una solicitud para evaluar.</div>`;
+                return;
+            }
+
+            // Valores por defecto o previamente evaluados (Sin precios)
+            const prevEval = req.adminEvaluation;
+            const defaultCpu = prevEval ? prevEval.recommendedHardware.cpu : 'Intel Core i7 o i9 / AMD Ryzen 7 o 9';
+            const defaultRam = prevEval ? prevEval.recommendedHardware.ram : '32GB DDR5';
+            const defaultGpu = prevEval ? prevEval.recommendedHardware.gpu : 'Dedicada (GPU NVIDIA RTX o Quadro con 8GB VRAM)';
+            const defaultStorage = prevEval ? prevEval.recommendedHardware.storage : '1TB SSD NVMe';
+            const defaultExtras = prevEval ? prevEval.recommendedHardware.extras : 'Estación de trabajo 15.6" / 16" FHD+, refrigeración reforzada';
+            const defaultAssignedCat = prevEval ? prevEval.recommendedHardware.assignedCategoryLabel : 'Categoría Especial (Anexo 7.2.5)';
+            const defaultComments = prevEval ? prevEval.comments : '';
+            const defaultEvaluator = prevEval ? prevEval.evaluator : currentSession.name;
+            const defaultReviewDate = prevEval ? prevEval.reviewDate : '2027-11-03';
+
+            container.innerHTML = `
+                <div class="bg-slate-900 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono text-xs bg-amber-500 text-slate-950 font-extrabold px-2 py-0.5 rounded">${req.ticket}</span>
+                            <span class="text-xs text-slate-300">Solicitado el ${req.createdAt}</span>
+                        </div>
+                        <h3 class="text-base font-bold mt-1">Evaluación Técnica: ${req.userName} (${req.roleInput})</h3>
+                    </div>
+                    <span class="text-xs font-bold px-3 py-1 rounded-full ${req.status === 'PENDIENTE' ? 'bg-amber-400 text-slate-950' : 'bg-emerald-500 text-white'}">
+                        ${req.status === 'PENDIENTE' ? 'Pendiente de Resolución' : 'Evaluación Registrada'}
+                    </span>
+                </div>
+
+                <div class="p-6 space-y-6">
+                    <!-- Resumen de antecedentes del usuario y su categoría base -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
+                        <div>
+                            <span class="text-slate-400 font-bold uppercase block text-[10px]">Jefatura Solicitante</span>
+                            <span class="font-bold text-slate-800">${req.managerName}</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 font-bold uppercase block text-[10px]">Obra / Departamento</span>
+                            <span class="font-bold text-slate-800">${req.department}</span>
+                        </div>
+                        <div class="sm:col-span-2 pt-2 border-t border-slate-200/80">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-slate-500 font-bold uppercase text-[10px]">Categoría Asignada por Cargo (Anexo 7.2): <strong class="text-slate-900">${req.assignedCategoryName}</strong></span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
+                                <div><span class="text-[10px] text-slate-400 block">CPU Base:</span><strong class="text-slate-700">${req.standardHardware.cpu}</strong></div>
+                                <div><span class="text-[10px] text-slate-400 block">RAM Base:</span><strong class="text-slate-700">${req.standardHardware.ram}</strong></div>
+                                <div><span class="text-[10px] text-slate-400 block">GPU Base:</span><strong class="text-slate-700">${req.standardHardware.gpu}</strong></div>
+                                <div><span class="text-[10px] text-slate-400 block">Almacenamiento Base:</span><strong class="text-slate-700">${req.standardHardware.storage}</strong></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fundamentación enviada por el usuario -->
+                    <div class="space-y-3 bg-amber-50/70 border border-amber-200 rounded-2xl p-4">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-900 flex items-center gap-2">
+                            <i class="fa-solid fa-quote-left text-amber-600"></i> Fundamentación del Usuario para Petición Especial
+                        </h4>
+                        <div class="text-xs space-y-2">
+                            <div class="bg-white p-3 rounded-xl border border-amber-200/80">
+                                <span class="font-bold text-slate-800 block mb-0.5">Aplicaciones / Software declarado:</span>
+                                <p class="text-slate-700">${req.apps}</p>
+                            </div>
+                            <div class="bg-white p-3 rounded-xl border border-amber-200/80">
+                                <span class="font-bold text-slate-800 block mb-0.5">Argumento de por qué no le sirve el equipo de ${req.assignedCategoryName}:</span>
+                                <p class="text-slate-700 leading-relaxed">${req.justification}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Formulario del Administrador TI para definir los componentes del computador adecuado -->
+                    <form onsubmit="submitAdminEvaluation(event, '${req.id}')" class="space-y-5 pt-2 border-t border-slate-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <h4 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-screwdriver-wrench text-amber-500"></i> Definir Componentes del Computador Adecuado (Respuesta TI)
+                            </h4>
+                            <span class="text-[11px] text-slate-500">Anexo 7.1 y 7.10</span>
+                        </div>
+
+                        <!-- Plantillas rápidas para rellenar hardware en 1 clic -->
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1.5">Cargar configuración técnica de referencia (Anexo 7.2):</label>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" onclick="applyAdminPreset('WORKSTATION_BIM_RTX')" class="text-xs px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-semibold transition">
+                                    <i class="fa-solid fa-cube mr-1"></i> Estación BIM / CAD (Cat. Especial RTX + 32GB)
+                                </button>
+                                <button type="button" onclick="applyAdminPreset('UPGRADE_ALTA_16GB')" class="text-xs px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-300 font-semibold transition">
+                                    <i class="fa-solid fa-chart-pie mr-1"></i> Upgrade Categoría Alta (Core i7 + 16GB RAM)
+                                </button>
+                                <button type="button" onclick="applyAdminPreset('DEV_PRO_32GB')" class="text-xs px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-300 font-semibold transition">
+                                    <i class="fa-solid fa-code mr-1"></i> Desarrollador TI Pro (32GB RAM + 1TB SSD)
+                                </button>
+                                <button type="button" onclick="applyAdminPreset('MANTENER_MEDIA')" class="text-xs px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-semibold transition">
+                                    Se mantiene Categoría Estándar
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Estado y Fecha Revisión -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Estado de la Evaluación TI *</label>
+                                <select id="admin-decision" required class="w-full px-3.5 py-2.5 text-xs font-bold rounded-xl border border-slate-300 bg-white focus:border-amber-500 outline-none">
+                                    <option value="APROBADA" ${req.status === 'APROBADA' ? 'selected' : ''}>✅ Aprobado con Configuración Especial</option>
+                                    <option value="ALTERNATIVA" ${req.status === 'ALTERNATIVA' ? 'selected' : ''}>🛠️ Propuesta Alternativa (Upgrade de Componentes)</option>
+                                    <option value="RECHAZADA" ${req.status === 'RECHAZADA' ? 'selected' : ''}>❌ Se mantiene Categoría Estándar</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Vigencia / Fecha Revisión Excepción (Anexo 7.1) *</label>
+                                <input type="date" id="admin-review-date" required value="${defaultReviewDate}" class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 focus:border-amber-500 outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Componentes específicos del computador asignado (Sin precios) -->
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+                            <h5 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Componentes del Computador Adecuado para las Funciones del Usuario</h5>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1"><i class="fa-solid fa-microchip mr-1 text-slate-400"></i> Procesador (CPU) *</label>
+                                    <input type="text" id="admin-hw-cpu" required value="${defaultCpu}" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white font-medium">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1"><i class="fa-solid fa-memory mr-1 text-slate-400"></i> Memoria RAM *</label>
+                                    <input type="text" id="admin-hw-ram" required value="${defaultRam}" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white font-medium">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1"><i class="fa-solid fa-display mr-1 text-slate-400"></i> Tarjeta de Video / GPU *</label>
+                                    <input type="text" id="admin-hw-gpu" required value="${defaultGpu}" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white font-medium">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1"><i class="fa-solid fa-hard-drive mr-1 text-slate-400"></i> Almacenamiento SSD *</label>
+                                    <input type="text" id="admin-hw-storage" required value="${defaultStorage}" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white font-medium">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1"><i class="fa-solid fa-laptop mr-1 text-slate-400"></i> Chasis / Pantalla / Periféricos *</label>
+                                    <input type="text" id="admin-hw-extras" required value="${defaultExtras}" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white font-medium">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1"><i class="fa-solid fa-layer-group mr-1 text-slate-400"></i> Categoría / Perfil Técnico Asignado *</label>
+                                    <input type="text" id="admin-hw-cat-label" required value="${defaultAssignedCat}" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-emerald-800">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Evaluador Departamento de Informática (Tarea N°2) *</label>
+                                <input type="text" id="admin-evaluator" required value="${defaultEvaluator}" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Observaciones de TI y Fundamentación de Componentes Asignados *</label>
+                                <textarea id="admin-comments" rows="3" required placeholder="Explique la resolución técnica e indique por qué los componentes asignados responden a las aplicaciones declaradas por el usuario..." class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-300 focus:border-amber-500 outline-none">${defaultComments || 'Tras revisar la fundamentación técnica y las aplicaciones declaradas (modelado BIM 3D en Revit y Navisworks), se comprueba que los 8GB de RAM y GPU integrada de la Categoría Media son insuficientes. Se aprueba la asignación de un equipo con tarjeta dedicada NVIDIA RTX, procesador Intel i7/i9 y 32GB de RAM.'}</textarea>
+                            </div>
+                        </div>
+
+                        <div id="admin-save-toast" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-400 text-emerald-900 text-xs font-semibold flex items-center justify-between">
+                            <span><i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i> ¡Evaluación y ficha de componentes enviadas al solicitante!</span>
+                            <button type="button" onclick="switchView('user')" class="underline font-bold text-emerald-800">Ver respuesta en Vista Usuario →</button>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-3 pt-2">
+                            <button type="submit" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md transition flex items-center gap-2">
+                                <i class="fa-solid fa-check-to-slot"></i>
+                                <span>Responder Solicitud y Asignar Componentes</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+        }
+
+        function applyAdminPreset(presetKey) {
+            const p = ADMIN_HARDWARE_PRESETS[presetKey];
+            if (!p) return;
+            document.getElementById('admin-hw-cpu').value = p.cpu;
+            document.getElementById('admin-hw-ram').value = p.ram;
+            document.getElementById('admin-hw-gpu').value = p.gpu;
+            document.getElementById('admin-hw-storage').value = p.storage;
+            document.getElementById('admin-hw-extras').value = p.extras;
+            document.getElementById('admin-hw-cat-label').value = p.assignedCategoryLabel;
+
+            if (presetKey === 'MANTENER_MEDIA') {
+                document.getElementById('admin-decision').value = 'RECHAZADA';
+            } else if (presetKey === 'UPGRADE_ALTA_16GB') {
+                document.getElementById('admin-decision').value = 'ALTERNATIVA';
+            } else {
+                document.getElementById('admin-decision').value = 'APROBADA';
+            }
+        }
+
+        function submitAdminEvaluation(event, reqId) {
+            event.preventDefault();
+            const reqIndex = requestsStore.findIndex(r => r.id === reqId);
+            if (reqIndex === -1) return;
+
+            const decision = document.getElementById('admin-decision').value;
+            const decisionLabels = {
+                APROBADA: 'Aprobado con Configuración Especial',
+                ALTERNATIVA: 'Propuesta Alternativa (Upgrade de Componentes)',
+                RECHAZADA: 'Se mantiene Categoría Estándar'
+            };
+
+            const now = new Date();
+            const evaluatedAt = now.toLocaleDateString('es-CL') + ' ' + now.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+
+            requestsStore[reqIndex].status = decision;
+            requestsStore[reqIndex].adminEvaluation = {
+                evaluator: document.getElementById('admin-evaluator').value.trim(),
+                evaluatedAt,
+                decisionLabel: decisionLabels[decision],
+                reviewDate: document.getElementById('admin-review-date').value,
+                recommendedHardware: {
+                    cpu: document.getElementById('admin-hw-cpu').value.trim(),
+                    ram: document.getElementById('admin-hw-ram').value.trim(),
+                    gpu: document.getElementById('admin-hw-gpu').value.trim(),
+                    storage: document.getElementById('admin-hw-storage').value.trim(),
+                    extras: document.getElementById('admin-hw-extras').value.trim(),
+                    assignedCategoryLabel: document.getElementById('admin-hw-cat-label').value.trim()
+                },
+                comments: document.getElementById('admin-comments').value.trim()
+            };
+
+            renderUserRequestsList();
+            renderAdminView();
+            updateBadges();
+
+            const toast = document.getElementById('admin-save-toast');
+            if (toast) {
+                toast.classList.remove('hidden');
+            }
+        }
+
+        // 7. CONTROL DE ACCESO ESTRICTO CON CREDENCIALES (SOLO INFORMÁTICA ACCEDE A VISTA ADMIN)
+        function attemptAdminAccess() {
+            if (currentSession.roleType === 'INFORMATICA') {
+                switchView('admin');
+            } else {
+                // Bloquear acceso y abrir modal mostrando por qué su credencial actual no tiene permiso
+                pendingViewTransitionAfterAuth = true;
+                const deniedBanner = document.getElementById('auth-denied-banner');
+                const deniedMsg = document.getElementById('auth-denied-message');
+                deniedMsg.innerHTML = `Actualmente ha iniciado sesión con la credencial <strong>${currentSession.name} (${currentSession.roleLabel})</strong>. Esta sección es de acceso exclusivo para credenciales del <strong>Departamento de Informática (Técnico Informático / Ingeniero de Software)</strong>. Ingrese una credencial de Informática para continuar.`;
+                deniedBanner.classList.remove('hidden');
+                document.getElementById('auth-modal').classList.remove('hidden');
+            }
+        }
+
+        function openAuthModal() {
+            pendingViewTransitionAfterAuth = false;
+            document.getElementById('auth-denied-banner').classList.add('hidden');
+            document.getElementById('auth-modal').classList.remove('hidden');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+        }
+
+        function quickFillCredentials(profileType) {
+            const emailInput = document.getElementById('auth-email');
+            const roleSelect = document.getElementById('auth-role');
+            const passInput = document.getElementById('auth-password');
+
+            if (profileType === 'INFORMATICA') {
+                emailInput.value = 'mcespedes.ti@malpo.cl';
+                roleSelect.value = 'INFORMATICA';
+                passInput.value = 'TI-Malpo-2026';
+            } else {
+                emailInput.value = 'rvaldes@malpo.cl';
+                roleSelect.value = 'JEFATURA';
+                passInput.value = 'Obra-2026';
+            }
+        }
+
+        function handleAuthSubmit(event) {
+            event.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const roleType = document.getElementById('auth-role').value;
+            const deniedBanner = document.getElementById('auth-denied-banner');
+            const deniedMsg = document.getElementById('auth-denied-message');
+
+            if (roleType === 'INFORMATICA') {
+                currentSession = {
+                    email,
+                    name: email.toLowerCase().includes('mcespedes')
+                        ? 'Marcelo Céspedes (Técnico Informático)'
+                        : `Especialista TI (${email})`,
+                    roleType: 'INFORMATICA',
+                    roleLabel: 'Credencial: Informática TI (Autorizado)'
+                };
+                updateSessionUI();
+                closeAuthModal();
+                switchView('admin');
+            } else {
+                const roleNames = {
+                    JEFATURA: 'Credencial: Jefatura Solicitante',
+                    COLABORADOR: 'Credencial: Colaborador de Obra',
+                    GERENCIA: 'Credencial: Gerencia'
+                };
+                currentSession = {
+                    email,
+                    name: email.toLowerCase().includes('rvaldes')
+                        ? 'Rodrigo Valdés (Jefe Oficina Técnica)'
+                        : `Usuario (${email})`,
+                    roleType,
+                    roleLabel: roleNames[roleType] || 'Credencial Estándar'
+                };
+                updateSessionUI();
+
+                // Si estaba en la vista admin o intentando entrar a admin, bloquear y mantener en vista usuario
+                switchView('user');
+                deniedMsg.innerHTML = `Se ha activado la credencial <strong>${currentSession.name} (${currentSession.roleLabel})</strong>. Dado que esta credencial <strong>no pertenece al Departamento de Informática</strong>, el acceso a la Vista Administrador TI permanece bloqueado.`;
+                deniedBanner.classList.remove('hidden');
+            }
+        }
+
+        function logoutITSession() {
+            currentSession = {
+                email: 'rvaldes@malpo.cl',
+                name: 'Rodrigo Valdés (Jefe Oficina Técnica)',
+                roleType: 'JEFATURA',
+                roleLabel: 'Credencial: Jefatura Solicitante'
+            };
+            updateSessionUI();
+            switchView('user');
+        }
+
+        function updateSessionUI() {
+            const dot = document.getElementById('session-dot');
+            const nameEl = document.getElementById('session-user-name');
+            const roleEl = document.getElementById('session-user-role');
+            const lockIcon = document.getElementById('admin-lock-icon');
+            const adminHeaderUser = document.getElementById('admin-header-user');
+
+            nameEl.textContent = currentSession.name;
+            roleEl.textContent = currentSession.roleLabel;
+
+            if (currentSession.roleType === 'INFORMATICA') {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+                roleEl.className = 'text-[10px] text-emerald-400 font-bold block';
+                lockIcon.className = 'fa-solid fa-lock-open text-emerald-400';
+                if (adminHeaderUser) adminHeaderUser.textContent = currentSession.name;
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-blue-400';
+                roleEl.className = 'text-[10px] text-slate-400 block';
+                lockIcon.className = 'fa-solid fa-lock text-amber-400';
+            }
+        }
+
+        // 8. CAMBIO ENTRE VISTAS (USUARIO <-> ADMINISTRADOR) Y MODAL
+        function switchView(view) {
+            if (view === 'admin' && currentSession.roleType !== 'INFORMATICA') {
+                attemptAdminAccess();
+                return;
+            }
+
+            const userSec = document.getElementById('view-user');
+            const adminSec = document.getElementById('view-admin');
+            const tabUser = document.getElementById('tab-user');
+            const tabAdmin = document.getElementById('tab-admin');
+
+            if (view === 'admin') {
+                userSec.classList.add('hidden');
+                adminSec.classList.remove('hidden');
+                tabAdmin.className = 'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-amber-500 text-slate-950 shadow relative';
+                tabUser.className = 'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+                renderAdminView();
+            } else {
+                adminSec.classList.add('hidden');
+                userSec.classList.remove('hidden');
+                tabUser.className = 'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-amber-500 text-slate-950 shadow';
+                tabAdmin.className = 'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white relative';
+                renderUserRequestsList();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateBadges() {
+            const pendingCount = requestsStore.filter(r => r.status === 'PENDIENTE').length;
+            const resolvedCount = requestsStore.length - pendingCount;
+
+            const badge = document.getElementById('pending-badge');
+            badge.textContent = pendingCount;
+            badge.className = pendingCount > 0
+                ? 'ml-1 px-2 py-0.5 text-[11px] font-bold bg-rose-500 text-white rounded-full'
+                : 'ml-1 px-2 py-0.5 text-[11px] font-bold bg-slate-600 text-slate-200 rounded-full';
+
+            const statPending = document.getElementById('stat-pending');
+            const statResolved = document.getElementById('stat-resolved');
+            if (statPending) statPending.textContent = pendingCount;
+            if (statResolved) statResolved.textContent = resolvedCount;
+        }
+
+        function toggleReferenceModal() {
+            const modal = document.getElementById('reference-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        // Inicialización al cargar la página
+        window.onload = function () {
+            updateSessionUI();
+            setQuickRole('Oficina técnica');
+            renderUserRequestsList();
+            renderAdminView();
+            updateBadges();
+        };
+    </script>
+</body>
+</html>

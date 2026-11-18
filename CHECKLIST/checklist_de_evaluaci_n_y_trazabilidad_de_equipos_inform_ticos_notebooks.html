@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checklist de Evaluación y Trazabilidad de Equipos Informáticos (Notebooks)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+    .status-radio:checked + .status-card-optimo {
+      background-color: #ecfdf5;
+      border-color: #10b981;
+      color: #065f46;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+    }
+    .status-radio:checked + .status-card-leve {
+      background-color: #fffbeb;
+      border-color: #f59e0b;
+      color: #92400e;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+    }
+    .status-radio:checked + .status-card-critico {
+      background-color: #fef2f2;
+      border-color: #ef4444;
+      color: #991b1b;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center shadow-inner shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">
+            Evaluación Técnica y Trazabilidad de Notebooks TI
+          </h1>
+          <p class="text-xs text-slate-400">
+            Inspección física a simple vista, diagnóstico de hardware y dictamen automático de renovación
+          </p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="flex items-center gap-2 bg-slate-800 p-1 rounded-xl">
+        <button id="tabBtnChecklist" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow">
+          Formulario Checklist
+        </button>
+        <button id="tabBtnHistory" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white flex items-center gap-2">
+          <span>Trazabilidad de Equipos</span>
+          <span id="badgeHistoryCount" class="px-2 py-0.5 text-xs rounded-full bg-slate-700 text-slate-200 font-bold">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1">
+
+    <!-- KPI Overview Bar -->
+    <section aria-label="Resumen de Trazabilidad" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6 no-print">
+      <div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Equipos Evaluados</p>
+          <p id="kpiTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-emerald-700 uppercase tracking-wider">Aptos para Uso</p>
+          <p id="kpiAptos" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-rose-700 uppercase tracking-wider">Necesitan Renovación</p>
+          <p id="kpiRenovacion" class="text-2xl font-extrabold text-rose-600 mt-1">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-indigo-700 uppercase tracking-wider">Salud Promedio</p>
+          <p id="kpiPromedio" class="text-2xl font-extrabold text-indigo-600 mt-1">0%</p>
+        </div>
+        <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: CHECKLIST FORM & REAL-TIME EVALUATION -->
+    <div id="viewChecklist" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Checklist Sections -->
+      <form id="evaluationForm" class="lg:col-span-8 space-y-6">
+
+        <!-- Section 1: User, Role & Equipment Identification -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-card">
+          <div class="bg-slate-900 px-5 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-indigo-500 text-white text-xs font-bold flex items-center justify-center">1</span>
+              <h2 class="text-sm sm:text-base font-bold text-white">Datos del Usuario Asignado e Identificación del Equipo</h2>
+            </div>
+            <span id="editingIndicator" class="hidden px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-400/20 text-amber-300 border border-amber-400/40">
+              Editando registro existente
+            </span>
+          </div>
+
+          <div class="p-5 space-y-4">
+            <!-- Highlighted User & Role Fields requested by user -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-indigo-50/70 border border-indigo-100">
+              <div>
+                <label for="inputUserName" class="block text-xs font-bold text-indigo-950 uppercase tracking-wide mb-1.5">
+                  Nombre del Usuario <span class="text-rose-600">*</span>
+                </label>
+                <input
+                  id="inputUserName"
+                  type="text"
+                  required
+                  placeholder="Ej: Camila Rojas Fuentes"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                />
+              </div>
+
+              <div>
+                <label for="inputUserRole" class="block text-xs font-bold text-indigo-950 uppercase tracking-wide mb-1.5">
+                  Cargo del Usuario <span class="text-rose-600">*</span>
+                </label>
+                <input
+                  id="inputUserRole"
+                  type="text"
+                  required
+                  placeholder="Ej: Analista Contable Senior"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                />
+              </div>
+            </div>
+
+            <!-- Equipment & Context Details -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="inputDepartment" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Área / Departamento
+                </label>
+                <input
+                  id="inputDepartment"
+                  type="text"
+                  placeholder="Ej: Finanzas / Operaciones"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                />
+              </div>
+
+              <div>
+                <label for="inputBrandModel" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Marca y Modelo del Notebook <span class="text-rose-600">*</span>
+                </label>
+                <input
+                  id="inputBrandModel"
+                  type="text"
+                  required
+                  placeholder="Ej: Lenovo ThinkPad T14 Gen 2"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                />
+              </div>
+
+              <div>
+                <label for="inputSerial" class="block text-xs font-semibold text-slate-700 mb-1">
+                  N° de Serie / Activo Fijo <span class="text-rose-600">*</span>
+                </label>
+                <input
+                  id="inputSerial"
+                  type="text"
+                  required
+                  placeholder="Ej: PF-39X82A / INV-0142"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                />
+              </div>
+            </div>
+
+            <!-- Hardware Specs Summary Row -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+              <div>
+                <label for="inputSpecCpu" class="block text-xs font-semibold text-slate-600 mb-1">Procesador (CPU)</label>
+                <input
+                  id="inputSpecCpu"
+                  type="text"
+                  placeholder="Ej: Intel Core i5-1135G7"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label for="inputSpecRam" class="block text-xs font-semibold text-slate-600 mb-1">Memoria RAM</label>
+                <select
+                  id="inputSpecRam"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+                >
+                  <option value="16 GB">16 GB o más</option>
+                  <option value="8 GB">8 GB</option>
+                  <option value="4 GB">4 GB (Insuficiente)</option>
+                  <option value="32 GB">32 GB</option>
+                </select>
+              </div>
+              <div>
+                <label for="inputSpecStorage" class="block text-xs font-semibold text-slate-600 mb-1">Almacenamiento</label>
+                <select
+                  id="inputSpecStorage"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+                >
+                  <option value="SSD NVMe 512 GB">SSD NVMe 512 GB+</option>
+                  <option value="SSD 256 GB">SSD 256 GB</option>
+                  <option value="HDD Mecánico">HDD Mecánico (Obsoleto)</option>
+                </select>
+              </div>
+              <div>
+                <label for="inputAgeYears" class="block text-xs font-semibold text-slate-600 mb-1">Antigüedad Aprox.</label>
+                <select
+                  id="inputAgeYears"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+                >
+                  <option value="Menos de 2 años">Menos de 2 años</option>
+                  <option value="2 a 3 años">2 a 3 años</option>
+                  <option value="4 años o más">4 años o más</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Visual & External Inspection ("A Simple Vista") -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-card">
+          <div class="bg-slate-900 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-sky-500 text-white text-xs font-bold flex items-center justify-center">2</span>
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-white">Inspección Física y Estética (A Simple Vista)</h2>
+                <p class="text-xs text-slate-400">Evaluación externa de carcasa, bisagras, pantalla, periféricos integrados y cargador</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 no-print">
+              <button type="button" id="btnAllVisualOptimo" class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-800 text-emerald-300 hover:bg-slate-700 border border-slate-700 transition">
+                Marcar todo Óptimo
+              </button>
+            </div>
+          </div>
+
+          <div id="visualChecklistContainer" class="divide-y divide-slate-200/80 p-4 sm:p-5 space-y-4">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+
+        <!-- Section 3: Internal Hardware & Functional Diagnostics -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-card">
+          <div class="bg-slate-900 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-purple-500 text-white text-xs font-bold flex items-center justify-center">3</span>
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-white">Diagnóstico de Hardware Interno y Componentes</h2>
+                <p class="text-xs text-slate-400">Rendimiento de CPU, RAM, salud S.M.A.R.T. del SSD, batería, termal y placa madre</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 no-print">
+              <button type="button" id="btnAllHardwareOptimo" class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-800 text-emerald-300 hover:bg-slate-700 border border-slate-700 transition">
+                Marcar todo Óptimo
+              </button>
+            </div>
+          </div>
+
+          <div id="hardwareChecklistContainer" class="divide-y divide-slate-200/80 p-4 sm:p-5 space-y-4">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+
+        <!-- Section 4: Observations & Technician Notes -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 print-card">
+          <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">4. Observaciones Técnicas y Recomendaciones</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="inputEvaluator" class="block text-xs font-semibold text-slate-700 mb-1">
+                Técnico / Evaluador TI
+              </label>
+              <input
+                id="inputEvaluator"
+                type="text"
+                placeholder="Ej: Soporte TI / Administrador de Red"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label for="inputEvalDate" class="block text-xs font-semibold text-slate-700 mb-1">
+                Fecha de Evaluación
+              </label>
+              <input
+                id="inputEvalDate"
+                type="date"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+              />
+            </div>
+          </div>
+          <div>
+            <label for="inputNotes" class="block text-xs font-semibold text-slate-700 mb-1">
+              Detalle de Hallazgos, Repuestos Requeridos o Motivo de Renovación
+            </label>
+            <textarea
+              id="inputNotes"
+              rows="3"
+              placeholder="Anota cualquier detalle relevante del diagnóstico (ej. desgaste en batería al 45%, bisagra derecha rígida, requiere cambio a SSD mayor o renovación completa del equipo)..."
+              class="w-full rounded-lg border border-slate-300 p-3 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:outline-none"
+            ></textarea>
+          </div>
+        </div>
+
+      </form>
+
+      <!-- Right Column: Sticky Automatic Diagnostic & Save Panel -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-20 space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden print-card">
+          <div class="bg-slate-900 px-5 py-4 text-white flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">Dictamen Automático</h2>
+              <p class="text-xs text-slate-400">Cálculo en tiempo real según criterios técnicos</p>
+            </div>
+            <span id="completionBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+              16/16 ítems
+            </span>
+          </div>
+
+          <div class="p-5 space-y-5">
+            <!-- Main Verdict Banner -->
+            <div id="verdictBox" class="rounded-2xl p-4 border-2 transition-all bg-emerald-50 border-emerald-500 text-emerald-950">
+              <div class="flex items-start gap-3">
+                <div id="verdictIconContainer" class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider opacity-75 block">Resultado de Evaluación</span>
+                  <h3 id="verdictTitle" class="text-base sm:text-lg font-extrabold leading-snug mt-0.5">
+                    APTO PARA SEGUIR SIENDO UTILIZADO
+                  </h3>
+                  <p id="verdictSubtitle" class="text-xs mt-1 leading-relaxed opacity-90">
+                    El notebook cumple con los estándares operativos de hardware e integridad física.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Overall Score & Subscores -->
+            <div class="space-y-3">
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span class="text-slate-600">Puntaje Global del Equipo</span>
+                  <span id="scoreGlobalText" class="text-slate-900 text-sm">100%</span>
+                </div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                  <div id="scoreGlobalBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 100%"></div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 pt-1">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <span class="text-[11px] font-semibold text-slate-500 block">Inspección a Simple Vista</span>
+                  <span id="scoreVisualText" class="text-base font-extrabold text-slate-800 mt-0.5 block">100%</span>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <span class="text-[11px] font-semibold text-slate-500 block">Estado de Hardware</span>
+                  <span id="scoreHardwareText" class="text-base font-extrabold text-slate-800 mt-0.5 block">100%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Automatic Technical Analysis Reasons -->
+            <div class="border-t border-slate-200 pt-4">
+              <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                Motivos del Dictamen Automático
+              </h4>
+              <ul id="diagnosticReasonsList" class="space-y-1.5 text-xs text-slate-600">
+                <!-- Populated dynamically -->
+              </ul>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="space-y-2.5 pt-2 no-print">
+              <button
+                type="button"
+                id="btnSaveEvaluation"
+                class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold text-sm shadow-md shadow-indigo-500/20 transition flex items-center justify-center gap-2"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                </svg>
+                <span id="btnSaveText">Guardar en Trazabilidad</span>
+              </button>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  id="btnResetForm"
+                  class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition flex items-center justify-center gap-1.5"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  <span>Limpiar / Nuevo</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="btnPrintSheet"
+                  class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition flex items-center justify-center gap-1.5"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                  </svg>
+                  <span>Imprimir Ficha</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Evaluation Rules Legend -->
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 text-[11px] text-slate-500 space-y-1">
+              <p class="font-bold text-slate-700">Criterio de Evaluación Automática:</p>
+              <p>• <strong>Necesita Renovación:</strong> Si el puntaje global es menor a 70%, el hardware es menor a 65%, existen 1 o más fallas críticas en componentes vitales (Placa, CPU, RAM, Disco, Pantalla) o 3+ fallas severas acumuladas.</p>
+              <p>• <strong>Apto para Seguir en Uso:</strong> Puntaje global ≥ 70% sin fallas críticas bloqueantes.</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- VIEW 2: TRACEABILITY & EVALUATED EQUIPMENT HISTORY -->
+    <div id="viewHistory" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Registro Histórico y Trazabilidad de Equipos Evaluados</h2>
+            <p class="text-xs text-slate-500">
+              Todos los equipos quedan guardados en el programa asociados al nombre del usuario, su cargo y el dictamen técnico.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="btnExportCsv"
+              class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition flex items-center gap-1.5 shadow-sm"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>Exportar Excel (CSV)</span>
+            </button>
+
+            <button
+              type="button"
+              id="btnExportJson"
+              class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs transition flex items-center gap-1.5 shadow-sm"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Respaldar JSON</span>
+            </button>
+
+            <label
+              for="inputImportJson"
+              class="cursor-pointer px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition flex items-center gap-1.5 border border-slate-300"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              <span>Importar JSON</span>
+              <input id="inputImportJson" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Filters Bar -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+          <div class="sm:col-span-2 relative">
+            <input
+              id="searchHistoryInput"
+              type="text"
+              placeholder="Buscar por nombre del usuario, cargo, modelo, serie o departamento..."
+              class="w-full rounded-xl border border-slate-300 pl-9 pr-3.5 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-600 focus:outline-none"
+            />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+
+          <div>
+            <select
+              id="filterVerdictSelect"
+              aria-label="Filtrar por dictamen"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+            >
+              <option value="ALL">Todos los dictámenes</option>
+              <option value="APTO">Solo Aptos para seguir siendo utilizados</option>
+              <option value="RENOVACION">Solo Necesitan Renovación</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Traceability Table -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider">
+                <th class="py-3 px-4">Fecha</th>
+                <th class="py-3 px-4">Usuario y Cargo</th>
+                <th class="py-3 px-4">Equipo / Serie</th>
+                <th class="py-3 px-4">Especificaciones</th>
+                <th class="py-3 px-4 text-center">Puntaje</th>
+                <th class="py-3 px-4">Dictamen Automático</th>
+                <th class="py-3 px-4 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Detail Modal -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 id="modalTitle" class="text-base font-bold">Ficha Técnica de Evaluación</h3>
+          <p id="modalSubtitle" class="text-xs text-slate-400"></p>
+        </div>
+        <button type="button" id="btnCloseModal" class="text-slate-400 hover:text-white p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="modalBody" class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-end gap-2">
+        <button type="button" id="btnModalLoadEdit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs transition">
+          Cargar en el Checklist para Editar
+        </button>
+        <button type="button" id="btnCloseModalFooter" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs transition">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 text-xs sm:text-sm font-medium no-print">
+    <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastMessage">Registro guardado correctamente</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DEFINICIÓN DEL CHECKLIST: A SIMPLE VISTA + HARDWARE INTERNO DE NOTEBOOKS
+    // =========================================================================
+    const VISUAL_ITEMS = [
+      {
+        id: 'vis_chasis',
+        name: 'Carcasa, Chasis y Tapas Exteriores',
+        desc: 'Estado estructural sin grietas, abolladuras severas, esquinas quebradas, tornillos faltantes ni gomas antideslizantes ausentes.',
+        weight: 1.0,
+        critical: false
+      },
+      {
+        id: 'vis_bisagras',
+        name: 'Bisagras y Mecanismo de Apertura/Cierre',
+        desc: 'Apertura suave y firme sin crujidos, sin holgura excesiva y sin desprendimiento del marco plástico o anclajes internos.',
+        weight: 1.4,
+        critical: true
+      },
+      {
+        id: 'vis_pantalla',
+        name: 'Pantalla / Panel LCD-LED (A Simple Vista)',
+        desc: 'Ausencia de píxeles muertos, manchas blancas de presión, líneas verticales/horizontales, parpadeos o trizaduras.',
+        weight: 1.8,
+        critical: true
+      },
+      {
+        id: 'vis_teclado',
+        name: 'Teclado Físico y Retroiluminación',
+        desc: 'Todas las teclas presentes, legibles, con retorno mecánico uniforme y sin teclas pegadas o hundidas.',
+        weight: 1.3,
+        critical: false
+      },
+      {
+        id: 'vis_trackpad',
+        name: 'Trackpad / Touchpad y Botones de Clic',
+        desc: 'Superficie sin desgaste excesivo, desplazamiento preciso del puntero, gestos multitáctiles y clic físico sin hundimiento.',
+        weight: 1.1,
+        critical: false
+      },
+      {
+        id: 'vis_puertos',
+        name: 'Puertos Físicos (USB-A, USB-C, HDMI, Audio, RJ45)',
+        desc: 'Conectores firmes sin holgura, pines internos íntegros y detección inmediata de periféricos sin falsos contactos.',
+        weight: 1.3,
+        critical: false
+      },
+      {
+        id: 'vis_cargador',
+        name: 'Cargador Original, Transformador y Cable de Poder',
+        desc: 'Cable sin cortes ni malla expuesta, punta de carga firme sin chispazos y transformador sin sobrecalentamiento.',
+        weight: 1.2,
+        critical: false
+      },
+      {
+        id: 'vis_ventilacion',
+        name: 'Rejillas de Ventilación e Higiene General',
+        desc: 'Tomas y salidas de aire despejadas, sin obstrucción por pelusas/polvo compacto ni rastros de derrames de líquidos.',
+        weight: 1.0,
+        critical: false
+      }
+    ];
+
+    const HARDWARE_ITEMS = [
+      {
+        id: 'hw_cpu',
+        name: 'Procesador (CPU) y Estabilidad bajo Carga',
+        desc: 'Generación vigente para las tareas del cargo, frecuencias estables sin estrangulamiento térmico (Thermal Throttling) ni bloqueos.',
+        weight: 2.0,
+        critical: true
+      },
+      {
+        id: 'hw_ram',
+        name: 'Memoria RAM (Capacidad e Integridad)',
+        desc: 'Capacidad acorde al puesto (mínimo 8 GB / ideal 16 GB+), sin errores de direccionamiento ni pantallas azules (BSOD).',
+        weight: 1.8,
+        critical: true
+      },
+      {
+        id: 'hw_storage',
+        name: 'Almacenamiento SSD / NVMe (Salud S.M.A.R.T.)',
+        desc: 'Unidad de estado sólido con salud S.M.A.R.T. superior al 80%, velocidades de lectura/escritura normales y sin sectores defectuosos.',
+        weight: 2.0,
+        critical: true
+      },
+      {
+        id: 'hw_bateria',
+        name: 'Batería Interna y Autonomía Real',
+        desc: 'Capacidad de carga útil (Wear Level aceptable), retención de energía mayor a 2 horas sin apagados súbitos al desconectar CA.',
+        weight: 1.5,
+        critical: false
+      },
+      {
+        id: 'hw_cooler',
+        name: 'Sistema de Refrigeración, Cooler y Pasta Térmica',
+        desc: 'Ventilador silencioso sin roce de rodamientos, temperaturas en reposo < 55°C y bajo estrés < 88°C.',
+        weight: 1.5,
+        critical: false
+      },
+      {
+        id: 'hw_wifi',
+        name: 'Tarjeta Inalámbrica Wi-Fi y Bluetooth',
+        desc: 'Conexión estable a redes 5GHz / Wi-Fi 6 sin microcortes y vinculación correcta de periféricos Bluetooth.',
+        weight: 1.3,
+        critical: false
+      },
+      {
+        id: 'hw_multimedia',
+        name: 'Cámara Web, Micrófono Matriz y Altavoces',
+        desc: 'Imagen nítida en videollamadas, captura de voz clara sin ruido estático y altavoces sin membranas saturadas.',
+        weight: 1.0,
+        critical: false
+      },
+      {
+        id: 'hw_motherboard',
+        name: 'Placa Madre, BIOS/UEFI y Chip TPM 2.0',
+        desc: 'Arranque POST limpio, batería CMOS reteniendo fecha/hora, circuito de carga estable y seguridad TPM 2.0 activa.',
+        weight: 2.2,
+        critical: true
+      }
+    ];
+
+    const STORAGE_KEY = 'ti_notebook_evaluations_v1';
+
+    // Datos iniciales de muestra para demostrar la trazabilidad desde el primer uso
+    const INITIAL_SAMPLE_DATA = [
+      {
+        id: 'EVAL-1001',
+        date: '2026-10-20',
+        userName: 'Martín Sepúlveda Díaz',
+        userRole: 'Jefe de Logística y Abastecimiento',
+        department: 'Operaciones',
+        brandModel: 'Lenovo ThinkPad T14 Gen 3',
+        serial: 'PF-4L992X',
+        specCpu: 'Intel Core i7-1255U',
+        specRam: '16 GB',
+        specStorage: 'SSD NVMe 512 GB',
+        ageYears: '2 a 3 años',
+        evaluator: 'Soporte TI Central',
+        notes: 'Equipo en excelente estado general. Solo presenta desgaste cosmético mínimo en la tapa superior.',
+        scores: { visual: 94, hardware: 96, global: 95 },
+        verdict: 'APTO',
+        verdictLabel: 'APTO PARA SEGUIR SIENDO UTILIZADO',
+        criticalFailures: 0,
+        answers: {
+          vis_chasis: 'leve', vis_bisagras: 'optimo', vis_pantalla: 'optimo', vis_teclado: 'optimo',
+          vis_trackpad: 'optimo', vis_puertos: 'optimo', vis_cargador: 'optimo', vis_ventilacion: 'optimo',
+          hw_cpu: 'optimo', hw_ram: 'optimo', hw_storage: 'optimo', hw_bateria: 'leve',
+          hw_cooler: 'optimo', hw_wifi: 'optimo', hw_multimedia: 'optimo', hw_motherboard: 'optimo'
+        }
+      },
+      {
+        id: 'EVAL-1002',
+        date: '2026-10-21',
+        userName: 'Valentina Morales Soto',
+        userRole: 'Diseñadora UX / Analista Digital',
+        department: 'Marketing y Producto',
+        brandModel: 'HP ProBook 440 G6',
+        serial: '5CD9281KJP',
+        specCpu: 'Intel Core i5-8265U',
+        specRam: '8 GB',
+        specStorage: 'SSD 256 GB',
+        ageYears: '4 años o más',
+        evaluator: 'Soporte TI Central',
+        notes: 'Bisagra izquierda fracturada, batería dura menos de 20 minutos y el procesador presenta lentitud severa con software actual. Se dictamina renovación.',
+        scores: { visual: 54, hardware: 48, global: 50 },
+        verdict: 'RENOVACION',
+        verdictLabel: 'NECESITA RENOVACIÓN',
+        criticalFailures: 2,
+        answers: {
+          vis_chasis: 'leve', vis_bisagras: 'critico', vis_pantalla: 'leve', vis_teclado: 'optimo',
+          vis_trackpad: 'leve', vis_puertos: 'optimo', vis_cargador: 'leve', vis_ventilacion: 'leve',
+          hw_cpu: 'critico', hw_ram: 'leve', hw_storage: 'leve', hw_bateria: 'critico',
+          hw_cooler: 'leve', hw_wifi: 'optimo', hw_multimedia: 'optimo', hw_motherboard: 'optimo'
+        }
+      }
+    ];
+
+    let evaluationsHistory = [];
+    let currentEditingId = null;
+    let currentModalRecordId = null;
+
+    // Estado actual de respuestas del formulario ('optimo' | 'leve' | 'critico')
+    const currentAnswers = {};
+    [...VISUAL_ITEMS, ...HARDWARE_ITEMS].forEach(item => {
+      currentAnswers[item.id] = 'optimo';
+    });
+
+    // =========================================================================
+    // PERSISTENCIA SEGURA (LOCALSTORAGE + FALLBACK EN MEMORIA)
+    // =========================================================================
+    function loadHistoryFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            evaluationsHistory = parsed;
+            return;
+          }
+        }
+        evaluationsHistory = [...INITIAL_SAMPLE_DATA];
+        saveHistoryToStorage();
+      } catch (err) {
+        evaluationsHistory = [...INITIAL_SAMPLE_DATA];
+      }
+    }
+
+    function saveHistoryToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(evaluationsHistory));
+      } catch (err) {
+        // Fallback en memoria si el iframe restringe localStorage
+      }
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE ÍTEMS DEL CHECKLIST
+    // =========================================================================
+    function createChecklistSectionHTML(items, containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+
+      items.forEach((item, idx) => {
+        const val = currentAnswers[item.id] || 'optimo';
+        const row = document.createElement('div');
+        row.className = 'pt-4 first:pt-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+
+        const criticalBadge = item.critical
+          ? '<span class="ml-2 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-rose-100 text-rose-700 border border-rose-200">Componente Crítico</span>'
+          : '';
+
+        row.innerHTML = `
+          <div class="sm:max-w-md">
+            <div class="flex items-center flex-wrap gap-1">
+              <span class="text-xs font-bold text-slate-400 mr-1">${idx + 1}.</span>
+              <span class="text-sm font-bold text-slate-900">${item.name}</span>
+              ${criticalBadge}
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">${item.desc}</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 shrink-0 sm:w-80" role="radiogroup" aria-label="${item.name}">
+            <label class="cursor-pointer">
+              <input type="radio" name="${item.id}" value="optimo" class="sr-only status-radio" ${val === 'optimo' ? 'checked' : ''} />
+              <div class="status-card-optimo rounded-xl border border-slate-200 px-2.5 py-2 text-center transition hover:border-emerald-400">
+                <span class="block text-xs font-bold">Óptimo</span>
+                <span class="block text-[10px] opacity-75">100%</span>
+              </div>
+            </label>
+
+            <label class="cursor-pointer">
+              <input type="radio" name="${item.id}" value="leve" class="sr-only status-radio" ${val === 'leve' ? 'checked' : ''} />
+              <div class="status-card-leve rounded-xl border border-slate-200 px-2.5 py-2 text-center transition hover:border-amber-400">
+                <span class="block text-xs font-bold">Desgaste Leve</span>
+                <span class="block text-[10px] opacity-75">50%</span>
+              </div>
+            </label>
+
+            <label class="cursor-pointer">
+              <input type="radio" name="${item.id}" value="critico" class="sr-only status-radio" ${val === 'critico' ? 'checked' : ''} />
+              <div class="status-card-critico rounded-xl border border-slate-200 px-2.5 py-2 text-center transition hover:border-rose-400">
+                <span class="block text-xs font-bold">Deficiente</span>
+                <span class="block text-[10px] opacity-75">Falla (0%)</span>
+              </div>
+            </label>
+          </div>
+        `;
+
+        const radios = row.querySelectorAll('input[type="radio"]');
+        radios.forEach(radio => {
+          radio.addEventListener('change', (e) => {
+            currentAnswers[item.id] = e.target.value;
+            recalculateEvaluation();
+          });
+        });
+
+        container.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // MOTOR DE CÁLCULO Y DICTAMEN AUTOMÁTICO
+    // =========================================================================
+    function computeGroupScore(items) {
+      let totalWeight = 0;
+      let earnedWeight = 0;
+      items.forEach(item => {
+        totalWeight += item.weight;
+        const st = currentAnswers[item.id] || 'optimo';
+        if (st === 'optimo') earnedWeight += item.weight * 1.0;
+        else if (st === 'leve') earnedWeight += item.weight * 0.5;
+      });
+      return Math.round((earnedWeight / totalWeight) * 100);
+    }
+
+    function evaluateCurrentState() {
+      const visualScore = computeGroupScore(VISUAL_ITEMS);
+      const hardwareScore = computeGroupScore(HARDWARE_ITEMS);
+      // El hardware pondera 60% y la inspección visual 40%
+      let globalScore = Math.round(hardwareScore * 0.6 + visualScore * 0.4);
+
+      const ramSpec = document.getElementById('inputSpecRam').value;
+      const storageSpec = document.getElementById('inputSpecStorage').value;
+      const ageSpec = document.getElementById('inputAgeYears').value;
+
+      // Contabilizar fallas críticas y fallas totales
+      const criticalFailsList = [];
+      const nonCriticalFailsList = [];
+      const minorWarningsList = [];
+
+      [...VISUAL_ITEMS, ...HARDWARE_ITEMS].forEach(item => {
+        const st = currentAnswers[item.id];
+        if (st === 'critico') {
+          if (item.critical) {
+            criticalFailsList.push(item.name);
+          } else {
+            nonCriticalFailsList.push(item.name);
+          }
+        } else if (st === 'leve') {
+          minorWarningsList.push(item.name);
+        }
+      });
+
+      const reasons = [];
+      let needsRenewal = false;
+
+      if (criticalFailsList.length > 0) {
+        needsRenewal = true;
+        reasons.push(`Falla crítica detectada en componente(s) vital(es): ${criticalFailsList.join(', ')}.`);
+      }
+
+      if (nonCriticalFailsList.length >= 3) {
+        needsRenewal = true;
+        reasons.push(`Acumulación de ${nonCriticalFailsList.length} componentes deficientes (${nonCriticalFailsList.join(', ')}).`);
+      }
+
+      if (hardwareScore < 65) {
+        needsRenewal = true;
+        reasons.push(`El índice de salud de hardware (${hardwareScore}%) está por debajo del mínimo operativo (65%).`);
+      }
+
+      if (globalScore < 70) {
+        needsRenewal = true;
+        reasons.push(`El puntaje técnico global (${globalScore}%) es inferior al umbral de continuidad (70%).`);
+      }
+
+      if (ramSpec === '4 GB' && storageSpec === 'HDD Mecánico') {
+        needsRenewal = true;
+        reasons.push('Configuración base obsoleta (4 GB RAM + Disco Mecánico HDD).');
+      }
+
+      if (!needsRenewal) {
+        if (minorWarningsList.length === 0 && nonCriticalFailsList.length === 0) {
+          reasons.push('Todos los puntos de inspección visual y hardware se encuentran en estado óptimo.');
+        } else {
+          if (nonCriticalFailsList.length > 0) {
+            reasons.push(`Presenta falla no bloqueante en: ${nonCriticalFailsList.join(', ')} (reparable mediante soporte TI).`);
+          }
+          if (minorWarningsList.length > 0) {
+            reasons.push(`Presenta desgaste leve en ${minorWarningsList.length} ítem(s), sin comprometer la continuidad operativa.`);
+          }
+        }
+        if (ageSpec === '4 años o más') {
+          reasons.push('Equipo con 4+ años de antigüedad: apto actualmente, programar revisión semestral.');
+        }
+      }
+
+      return {
+        visualScore,
+        hardwareScore,
+        globalScore,
+        needsRenewal,
+        verdictCode: needsRenewal ? 'RENOVACION' : 'APTO',
+        verdictLabel: needsRenewal ? 'NECESITA RENOVACIÓN' : 'APTO PARA SEGUIR SIENDO UTILIZADO',
+        criticalFailuresCount: criticalFailsList.length + nonCriticalFailsList.length,
+        reasons
+      };
+    }
+
+    function recalculateEvaluation() {
+      const result = evaluateCurrentState();
+
+      document.getElementById('scoreGlobalText').textContent = `${result.globalScore}%`;
+      document.getElementById('scoreVisualText').textContent = `${result.visualScore}%`;
+      document.getElementById('scoreHardwareText').textContent = `${result.hardwareScore}%`;
+
+      const bar = document.getElementById('scoreGlobalBar');
+      bar.style.width = `${result.globalScore}%`;
+
+      const verdictBox = document.getElementById('verdictBox');
+      const verdictIconContainer = document.getElementById('verdictIconContainer');
+      const verdictTitle = document.getElementById('verdictTitle');
+      const verdictSubtitle = document.getElementById('verdictSubtitle');
+
+      if (result.needsRenewal) {
+        bar.className = 'h-full bg-rose-600 transition-all duration-300';
+        verdictBox.className = 'rounded-2xl p-4 border-2 transition-all bg-rose-50 border-rose-500 text-rose-950';
+        verdictIconContainer.className = 'w-11 h-11 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-sm';
+        verdictIconContainer.innerHTML = `
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        `;
+        verdictTitle.textContent = 'NECESITA RENOVACIÓN';
+        verdictSubtitle.textContent = 'El equipo no supera los estándares técnicos y debe programarse su baja o reemplazo.';
+      } else {
+        bar.className = result.globalScore >= 85
+          ? 'h-full bg-emerald-500 transition-all duration-300'
+          : 'h-full bg-amber-500 transition-all duration-300';
+        verdictBox.className = 'rounded-2xl p-4 border-2 transition-all bg-emerald-50 border-emerald-500 text-emerald-950';
+        verdictIconContainer.className = 'w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm';
+        verdictIconContainer.innerHTML = `
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        `;
+        verdictTitle.textContent = 'APTO PARA SEGUIR SIENDO UTILIZADO';
+        verdictSubtitle.textContent = 'El notebook cumple con los requisitos técnicos para continuar asignado al usuario.';
+      }
+
+      const reasonsList = document.getElementById('diagnosticReasonsList');
+      reasonsList.innerHTML = result.reasons
+        .map(r => `<li class="flex items-start gap-2"><span class="text-indigo-600 font-bold">•</span><span>${r}</span></li>`)
+        .join('');
+    }
+
+    // =========================================================================
+    // GUARDADO, TRAZABILIDAD Y TABLA HISTÓRICA
+    // =========================================================================
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toastContainer');
+      const icon = document.getElementById('toastIcon');
+      const text = document.getElementById('toastMessage');
+
+      text.textContent = msg;
+      icon.className = isError
+        ? 'w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0'
+        : 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+
+    function updateKPIs() {
+      const total = evaluationsHistory.length;
+      const aptos = evaluationsHistory.filter(e => e.verdict === 'APTO').length;
+      const renovacion = evaluationsHistory.filter(e => e.verdict === 'RENOVACION').length;
+      const avg = total > 0
+        ? Math.round(evaluationsHistory.reduce((acc, e) => acc + (e.scores?.global || 0), 0) / total)
+        : 0;
+
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiAptos').textContent = aptos;
+      document.getElementById('kpiRenovacion').textContent = renovacion;
+      document.getElementById('kpiPromedio').textContent = `${avg}%`;
+      document.getElementById('badgeHistoryCount').textContent = total;
+    }
+
+    function renderHistoryTable() {
+      const tbody = document.getElementById('historyTableBody');
+      const query = document.getElementById('searchHistoryInput').value.trim().toLowerCase();
+      const verdictFilter = document.getElementById('filterVerdictSelect').value;
+
+      const filtered = evaluationsHistory.filter(item => {
+        const matchesVerdict = verdictFilter === 'ALL' || item.verdict === verdictFilter;
+        const haystack = `${item.userName} ${item.userRole} ${item.department} ${item.brandModel} ${item.serial} ${item.id}`.toLowerCase();
+        const matchesQuery = !query || haystack.includes(query);
+        return matchesVerdict && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-8 px-4 text-center text-slate-400 text-sm">
+              No se encontraron evaluaciones registradas con los filtros actuales.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = '';
+      filtered.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition';
+
+        const badgeHTML = item.verdict === 'APTO'
+          ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+               <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+               Apto para seguir en uso
+             </span>`
+          : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200">
+               <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
+               Necesita renovación
+             </span>`;
+
+        tr.innerHTML = `
+          <td class="py-3.5 px-4 whitespace-nowrap text-xs text-slate-500 font-medium">
+            <div>${item.date}</div>
+            <div class="text-[11px] text-slate-400">${item.id}</div>
+          </td>
+          <td class="py-3.5 px-4">
+            <div class="font-bold text-slate-900">${escapeHtml(item.userName)}</div>
+            <div class="text-xs text-indigo-700 font-medium">${escapeHtml(item.userRole)}</div>
+            <div class="text-[11px] text-slate-400">${escapeHtml(item.department || 'Sin área')}</div>
+          </td>
+          <td class="py-3.5 px-4">
+            <div class="font-semibold text-slate-800">${escapeHtml(item.brandModel)}</div>
+            <div class="text-xs font-mono text-slate-500">S/N: ${escapeHtml(item.serial)}</div>
+          </td>
+          <td class="py-3.5 px-4 text-xs text-slate-600">
+            <div>${escapeHtml(item.specCpu || 'CPU N/E')}</div>
+            <div class="text-[11px] text-slate-400">${escapeHtml(item.specRam)} • ${escapeHtml(item.specStorage)}</div>
+          </td>
+          <td class="py-3.5 px-4 text-center">
+            <span class="text-sm font-extrabold text-slate-900">${item.scores.global}%</span>
+            <span class="block text-[10px] text-slate-400">Vis ${item.scores.visual}% | HW ${item.scores.hardware}%</span>
+          </td>
+          <td class="py-3.5 px-4">
+            ${badgeHTML}
+          </td>
+          <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
+            <button type="button" data-action="view" data-id="${item.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">
+              Ver Ficha
+            </button>
+            <button type="button" data-action="edit" data-id="${item.id}" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs transition">
+              Editar
+            </button>
+            <button type="button" data-action="delete" data-id="${item.id}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs transition">
+              Eliminar
+            </button>
+          </td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function handleSaveEvaluation() {
+      const userName = document.getElementById('inputUserName').value.trim();
+      const userRole = document.getElementById('inputUserRole').value.trim();
+      const brandModel = document.getElementById('inputBrandModel').value.trim();
+      const serial = document.getElementById('inputSerial').value.trim();
+
+      if (!userName || !userRole || !brandModel || !serial) {
+        showToast('Completa el Nombre del Usuario, Cargo, Modelo y N° de Serie antes de guardar.', true);
+        if (!userName) document.getElementById('inputUserName').focus();
+        else if (!userRole) document.getElementById('inputUserRole').focus();
+        else if (!brandModel) document.getElementById('inputBrandModel').focus();
+        else document.getElementById('inputSerial').focus();
+        return;
+      }
+
+      const evalState = evaluateCurrentState();
+      const recordId = currentEditingId || `EVAL-${1000 + evaluationsHistory.length + 1}-${Math.floor(Math.random() * 90 + 10)}`;
+
+      const newRecord = {
+        id: recordId,
+        date: document.getElementById('inputEvalDate').value || new Date().toISOString().slice(0, 10),
+        userName,
+        userRole,
+        department: document.getElementById('inputDepartment').value.trim(),
+        brandModel,
+        serial,
+        specCpu: document.getElementById('inputSpecCpu').value.trim(),
+        specRam: document.getElementById('inputSpecRam').value,
+        specStorage: document.getElementById('inputSpecStorage').value,
+        ageYears: document.getElementById('inputAgeYears').value,
+        evaluator: document.getElementById('inputEvaluator').value.trim() || 'Soporte TI',
+        notes: document.getElementById('inputNotes').value.trim(),
+        scores: {
+          visual: evalState.visualScore,
+          hardware: evalState.hardwareScore,
+          global: evalState.globalScore
+        },
+        verdict: evalState.verdictCode,
+        verdictLabel: evalState.verdictLabel,
+        criticalFailures: evalState.criticalFailuresCount,
+        answers: { ...currentAnswers }
+      };
+
+      if (currentEditingId) {
+        const idx = evaluationsHistory.findIndex(r => r.id === currentEditingId);
+        if (idx !== -1) {
+          evaluationsHistory[idx] = newRecord;
+        } else {
+          evaluationsHistory.unshift(newRecord);
+        }
+        currentEditingId = null;
+        document.getElementById('editingIndicator').classList.add('hidden');
+        document.getElementById('btnSaveText').textContent = 'Guardar en Trazabilidad';
+        showToast(`Registro actualizado para ${userName} (${userRole})`);
+      } else {
+        evaluationsHistory.unshift(newRecord);
+        showToast(`Equipo de ${userName} (${userRole}) guardado en trazabilidad`);
+      }
+
+      saveHistoryToStorage();
+      updateKPIs();
+      renderHistoryTable();
+    }
+
+    function resetFormToDefault() {
+      currentEditingId = null;
+      document.getElementById('editingIndicator').classList.add('hidden');
+      document.getElementById('btnSaveText').textContent = 'Guardar en Trazabilidad';
+
+      document.getElementById('inputUserName').value = '';
+      document.getElementById('inputUserRole').value = '';
+      document.getElementById('inputDepartment').value = '';
+      document.getElementById('inputBrandModel').value = '';
+      document.getElementById('inputSerial').value = '';
+      document.getElementById('inputSpecCpu').value = '';
+      document.getElementById('inputSpecRam').value = '16 GB';
+      document.getElementById('inputSpecStorage').value = 'SSD NVMe 512 GB';
+      document.getElementById('inputAgeYears').value = 'Menos de 2 años';
+      document.getElementById('inputNotes').value = '';
+      document.getElementById('inputEvalDate').value = new Date().toISOString().slice(0, 10);
+
+      [...VISUAL_ITEMS, ...HARDWARE_ITEMS].forEach(item => {
+        currentAnswers[item.id] = 'optimo';
+      });
+
+      createChecklistSectionHTML(VISUAL_ITEMS, 'visualChecklistContainer');
+      createChecklistSectionHTML(HARDWARE_ITEMS, 'hardwareChecklistContainer');
+      recalculateEvaluation();
+    }
+
+    function loadRecordIntoForm(recordId) {
+      const rec = evaluationsHistory.find(r => r.id === recordId);
+      if (!rec) return;
+
+      currentEditingId = rec.id;
+      document.getElementById('editingIndicator').classList.remove('hidden');
+      document.getElementById('btnSaveText').textContent = 'Actualizar Registro en Trazabilidad';
+
+      document.getElementById('inputUserName').value = rec.userName || '';
+      document.getElementById('inputUserRole').value = rec.userRole || '';
+      document.getElementById('inputDepartment').value = rec.department || '';
+      document.getElementById('inputBrandModel').value = rec.brandModel || '';
+      document.getElementById('inputSerial').value = rec.serial || '';
+      document.getElementById('inputSpecCpu').value = rec.specCpu || '';
+      document.getElementById('inputSpecRam').value = rec.specRam || '16 GB';
+      document.getElementById('inputSpecStorage').value = rec.specStorage || 'SSD NVMe 512 GB';
+      document.getElementById('inputAgeYears').value = rec.ageYears || 'Menos de 2 años';
+      document.getElementById('inputEvaluator').value = rec.evaluator || '';
+      document.getElementById('inputEvalDate').value = rec.date || new Date().toISOString().slice(0, 10);
+      document.getElementById('inputNotes').value = rec.notes || '';
+
+      [...VISUAL_ITEMS, ...HARDWARE_ITEMS].forEach(item => {
+        currentAnswers[item.id] = (rec.answers && rec.answers[item.id]) ? rec.answers[item.id] : 'optimo';
+      });
+
+      createChecklistSectionHTML(VISUAL_ITEMS, 'visualChecklistContainer');
+      createChecklistSectionHTML(HARDWARE_ITEMS, 'hardwareChecklistContainer');
+      recalculateEvaluation();
+      switchView('CHECKLIST');
+      showToast(`Cargado equipo de ${rec.userName} para edición`);
+    }
+
+    function openDetailModal(recordId) {
+      const rec = evaluationsHistory.find(r => r.id === recordId);
+      if (!rec) return;
+      currentModalRecordId = rec.id;
+
+      document.getElementById('modalTitle').textContent = `${rec.brandModel} — S/N: ${rec.serial}`;
+      document.getElementById('modalSubtitle').textContent = `Asignado a: ${rec.userName} (${rec.userRole}) • Fecha: ${rec.date}`;
+
+      const statusLabelMap = {
+        optimo: '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-xs">Óptimo</span>',
+        leve: '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-xs">Desgaste Leve</span>',
+        critico: '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-xs">Deficiente / Falla</span>'
+      };
+
+      const renderItemsRows = (items) => items.map(it => {
+        const st = (rec.answers && rec.answers[it.id]) || 'optimo';
+        return `
+          <div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0">
+            <span class="text-slate-700 font-medium text-xs">${it.name}</span>
+            ${statusLabelMap[st]}
+          </div>
+        `;
+      }).join('');
+
+      const verdictBanner = rec.verdict === 'APTO'
+        ? `<div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold text-sm flex items-center justify-between">
+             <span>DICTAMEN: APTO PARA SEGUIR SIENDO UTILIZADO</span>
+             <span>Puntaje Global: ${rec.scores.global}%</span>
+           </div>`
+        : `<div class="p-3.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-900 font-bold text-sm flex items-center justify-between">
+             <span>DICTAMEN: NECESITA RENOVACIÓN</span>
+             <span>Puntaje Global: ${rec.scores.global}%</span>
+           </div>`;
+
+      document.getElementById('modalBody').innerHTML = `
+        ${verdictBanner}
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
+          <div><span class="text-slate-400 block">Usuario:</span><strong class="text-slate-800">${escapeHtml(rec.userName)}</strong></div>
+          <div><span class="text-slate-400 block">Cargo:</span><strong class="text-indigo-700">${escapeHtml(rec.userRole)}</strong></div>
+          <div><span class="text-slate-400 block">Departamento:</span><strong class="text-slate-800">${escapeHtml(rec.department || 'N/A')}</strong></div>
+          <div><span class="text-slate-400 block">Hardware Base:</span><strong class="text-slate-800">${escapeHtml(rec.specCpu || 'N/E')} / ${escapeHtml(rec.specRam)}</strong></div>
+          <div><span class="text-slate-400 block">Almacenamiento:</span><strong class="text-slate-800">${escapeHtml(rec.specStorage)}</strong></div>
+          <div><span class="text-slate-400 block">Evaluador TI:</span><strong class="text-slate-800">${escapeHtml(rec.evaluator || 'Soporte TI')}</strong></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="border border-slate-200 rounded-xl p-3">
+            <h4 class="font-bold text-xs uppercase text-slate-500 mb-2">Inspección a Simple Vista (${rec.scores.visual}%)</h4>
+            ${renderItemsRows(VISUAL_ITEMS)}
+          </div>
+          <div class="border border-slate-200 rounded-xl p-3">
+            <h4 class="font-bold text-xs uppercase text-slate-500 mb-2">Diagnóstico de Hardware (${rec.scores.hardware}%)</h4>
+            ${renderItemsRows(HARDWARE_ITEMS)}
+          </div>
+        </div>
+
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+          <span class="font-bold text-slate-700 block mb-1">Observaciones Técnicas:</span>
+          <p class="text-slate-600">${escapeHtml(rec.notes || 'Sin observaciones adicionales.')}</p>
+        </div>
+      `;
+
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // EXPORTACIÓN E IMPORTACIÓN DE TRAZABILIDAD (CSV / JSON)
+    // =========================================================================
+    function exportHistoryToCSV() {
+      if (evaluationsHistory.length === 0) {
+        showToast('No hay registros para exportar.', true);
+        return;
+      }
+      const headers = [
+        'ID', 'Fecha', 'Nombre Usuario', 'Cargo Usuario', 'Departamento',
+        'Marca y Modelo', 'Nro Serie', 'CPU', 'RAM', 'Almacenamiento',
+        'Antiguedad', 'Puntaje Visual (%)', 'Puntaje Hardware (%)',
+        'Puntaje Global (%)', 'Dictamen Final', 'Evaluador', 'Observaciones'
+      ];
+
+      const rows = evaluationsHistory.map(r => [
+        r.id, r.date, r.userName, r.userRole, r.department,
+        r.brandModel, r.serial, r.specCpu, r.specRam, r.specStorage,
+        r.ageYears, r.scores.visual, r.scores.hardware,
+        r.scores.global, r.verdictLabel, r.evaluator, r.notes
+      ].map(val => `"${String(val || '').replace(/"/g, '""')}"`).join(','));
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `trazabilidad_equipos_ti_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Archivo CSV descargado para Excel.');
+    }
+
+    function exportHistoryToJSON() {
+      const dataStr = JSON.stringify(evaluationsHistory, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `respaldo_trazabilidad_ti_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Respaldo JSON descargado.');
+    }
+
+    function switchView(view) {
+      const vChecklist = document.getElementById('viewChecklist');
+      const vHistory = document.getElementById('viewHistory');
+      const btnChecklist = document.getElementById('tabBtnChecklist');
+      const btnHistory = document.getElementById('tabBtnHistory');
+
+      if (view === 'CHECKLIST') {
+        vChecklist.classList.remove('hidden');
+        vHistory.classList.add('hidden');
+        btnChecklist.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow';
+        btnHistory.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white flex items-center gap-2';
+      } else {
+        vChecklist.classList.add('hidden');
+        vHistory.classList.remove('hidden');
+        btnHistory.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow flex items-center gap-2';
+        btnChecklist.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+        renderHistoryTable();
+      }
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN Y EVENT LISTENERS
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('inputEvalDate').value = new Date().toISOString().slice(0, 10);
+
+      loadHistoryFromStorage();
+      createChecklistSectionHTML(VISUAL_ITEMS, 'visualChecklistContainer');
+      createChecklistSectionHTML(HARDWARE_ITEMS, 'hardwareChecklistContainer');
+      recalculateEvaluation();
+      updateKPIs();
+      renderHistoryTable();
+
+      // Navegación entre pestañas
+      document.getElementById('tabBtnChecklist').addEventListener('click', () => switchView('CHECKLIST'));
+      document.getElementById('tabBtnHistory').addEventListener('click', () => switchView('HISTORY'));
+
+      // Recalcular ante cambios en selectores de hardware base
+      ['inputSpecRam', 'inputSpecStorage', 'inputAgeYears'].forEach(id => {
+        document.getElementById(id).addEventListener('change', recalculateEvaluation);
+      });
+
+      // Botones rápidos para marcar todo Óptimo por sección
+      document.getElementById('btnAllVisualOptimo').addEventListener('click', () => {
+        VISUAL_ITEMS.forEach(item => { currentAnswers[item.id] = 'optimo'; });
+        createChecklistSectionHTML(VISUAL_ITEMS, 'visualChecklistContainer');
+        recalculateEvaluation();
+      });
+
+      document.getElementById('btnAllHardwareOptimo').addEventListener('click', () => {
+        HARDWARE_ITEMS.forEach(item => { currentAnswers[item.id] = 'optimo'; });
+        createChecklistSectionHTML(HARDWARE_ITEMS, 'hardwareChecklistContainer');
+        recalculateEvaluation();
+      });
+
+      // Acciones principales del formulario
+      document.getElementById('btnSaveEvaluation').addEventListener('click', handleSaveEvaluation);
+      document.getElementById('btnResetForm').addEventListener('click', resetFormToDefault);
+      document.getElementById('btnPrintSheet').addEventListener('click', () => window.print());
+
+      // Búsqueda y filtrado en trazabilidad
+      document.getElementById('searchHistoryInput').addEventListener('input', renderHistoryTable);
+      document.getElementById('filterVerdictSelect').addEventListener('change', renderHistoryTable);
+
+      // Acciones delegadas en la tabla de trazabilidad
+      document.getElementById('historyTableBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const id = btn.getAttribute('data-id');
+
+        if (action === 'view') {
+          openDetailModal(id);
+        } else if (action === 'edit') {
+          loadRecordIntoForm(id);
+        } else if (action === 'delete') {
+          evaluationsHistory = evaluationsHistory.filter(r => r.id !== id);
+          saveHistoryToStorage();
+          updateKPIs();
+          renderHistoryTable();
+          showToast('Registro eliminado de la trazabilidad.');
+        }
+      });
+
+      // Modal de detalle
+      const closeModal = () => document.getElementById('detailModal').classList.add('hidden');
+      document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+      document.getElementById('btnCloseModalFooter').addEventListener('click', closeModal);
+      document.getElementById('btnModalLoadEdit').addEventListener('click', () => {
+        if (currentModalRecordId) {
+          closeModal();
+          loadRecordIntoForm(currentModalRecordId);
+        }
+      });
+
+      // Exportar / Importar
+      document.getElementById('btnExportCsv').addEventListener('click', exportHistoryToCSV);
+      document.getElementById('btnExportJson').addEventListener('click', exportHistoryToJSON);
+      document.getElementById('inputImportJson').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const imported = JSON.parse(ev.target.result);
+            if (Array.isArray(imported)) {
+              evaluationsHistory = imported;
+              saveHistoryToStorage();
+              updateKPIs();
+              renderHistoryTable();
+              showToast(`Se importaron ${imported.length} registros de trazabilidad.`);
+            } else {
+              showToast('El archivo JSON no tiene un formato válido.', true);
+            }
+          } catch (err) {
+            showToast('Error al leer el archivo JSON.', true);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+    });
+  </script>
+</body>
+</html>
