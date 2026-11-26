@@ -18,6 +18,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
+body{height:100dvh}
 body{background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -26,7 +27,7 @@ button{cursor:pointer}
 ::-webkit-scrollbar-track{background:transparent}
 
 /* ---------- Header ---------- */
-.top{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
+.topbar{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .logo{width:32px;height:32px;border-radius:6px;background:linear-gradient(135deg,#0C66E4,#6E5DC6);display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0}
 .proj{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -82,10 +83,10 @@ button{cursor:pointer}
 .seg button.on{background:#fff;color:var(--primary);box-shadow:var(--shadow)}
 
 /* ---------- Calendar ---------- */
-.cal{flex:1;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;min-height:520px}
+.cal{flex:1 0 auto;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;min-height:520px}
 .cal-dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid var(--border);background:var(--surface2)}
 .cal-dow div{padding:8px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase}
-.cal-grid{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(118px,1fr)}
+.cal-grid{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(96px,1fr)}
 .cal-grid.week{grid-auto-rows:minmax(440px,1fr)}
 .cell{border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:4px;display:flex;flex-direction:column;gap:3px;min-width:0;min-height:0;cursor:copy;transition:background .1s}
 .cell:nth-child(7n){border-right:0}
@@ -247,8 +248,8 @@ h5{font-size:14px;margin:18px 0 8px;font-weight:600}
 .d-row{display:grid;grid-template-columns:100px 1fr;align-items:center;gap:8px;padding:6px 12px}
 .d-row>label{font-size:12px;color:var(--muted);font-weight:600}
 .d-row .inp{height:32px;font-size:13px}
-.d-row.top{align-items:start}
-.d-row.top>label{padding-top:6px}
+.d-row.full{grid-template-columns:1fr;gap:6px}
+.d-row.full .type-picker{gap:6px}
 .type-picker{display:flex;flex-wrap:wrap;gap:4px}
 .type-picker button{border:2px solid transparent;background:none;padding:0;border-radius:5px}
 .type-picker button.on{border-color:var(--c)}
@@ -271,34 +272,80 @@ h5{font-size:14px;margin:18px 0 8px;font-weight:600}
 .toast button{background:none;border:0;color:#85B8FF;font-weight:600;padding:0}
 
 /* ---------- Responsive ---------- */
-@media (max-width:1100px){.search input{width:170px}}
+#side-back{display:none}
+.side-search{display:none;margin-bottom:16px}
+.d-head{position:sticky;top:0;background:var(--surface);z-index:2;border-radius:8px 8px 0 0}
+@media (hover:none){.cell-add,.ck-del,.grip{opacity:1}}
+@media (max-width:1200px){
+  #sidebar{width:220px}
+  .search input{width:180px}
+  .toolbar .hint{display:none}
+}
 @media (max-width:900px){
   .only-mobile{display:inline-grid}
-  #sidebar{position:fixed;top:56px;bottom:0;left:0;z-index:40;box-shadow:var(--shadow-lg);transform:translateX(-100%);transition:transform .2s}
+  #sidebar{position:fixed;top:56px;bottom:0;left:0;z-index:40;width:min(300px,85vw);box-shadow:var(--shadow-lg);transform:translateX(-100%);transition:transform .2s}
   body.side-open #sidebar{transform:none}
+  body.side-open #side-back{display:block;position:fixed;inset:56px 0 0 0;background:rgba(9,30,66,.4);z-index:39}
+  .side-search{display:block}
   .tabs{margin-left:0}
   .tabs button{padding:0 8px}
   .proj-sub,.search{display:none}
-  .d-body{grid-template-columns:1fr}
-  .board{grid-template-columns:repeat(4,minmax(240px,1fr));overflow-x:auto}
+  .d-body{grid-template-columns:1fr;gap:16px}
+  .d-side{order:-1}
+  .d-main .d-title{margin-top:0}
+  .board{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+  .col{flex:0 0 min(85vw,300px);scroll-snap-align:start}
+  .modal.wide{max-width:720px}
+}
+@media (max-width:700px){
+  #view{padding:12px}
+  .toolbar{gap:6px}
+  .toolbar h2{font-size:16px;flex:1;margin:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .toolbar .seg{order:9;width:100%}
+  .toolbar .seg button{flex:1}
+  .toolbar .spacer{display:none}
+  .cal{min-height:0}
+  .cal-dow div{padding:6px 2px;text-align:center;font-size:11px}
+  .cell{padding:3px}
+  .dnum{font-size:11px;width:22px;height:22px}
+  /* mes: las tareas se ven como barras de color; al tocar un día se abre su agenda */
+  .cal-grid:not(.week){grid-auto-rows:minmax(72px,1fr)}
+  .cal-grid:not(.week) .cell{cursor:pointer}
+  .cal-grid:not(.week) .cell-add{display:none}
+  .cal-grid:not(.week) .pill{min-height:5px;height:5px;padding:0;border:0;border-radius:3px;background:var(--c);margin:0}
+  .cal-grid:not(.week) .pill.done{opacity:.35}
+  .cal-grid:not(.week) .pill>*{display:none}
+  .cal-grid:not(.week) .more{font-size:10px;padding:0 2px}
+  /* semana: agenda vertical, un día por fila */
+  .cal-grid.week{grid-template-columns:1fr;grid-auto-rows:auto}
+  .cal:has(.week) .cal-dow{display:none}
+  .cal-grid.week .cell{border-right:0;min-height:64px;padding:8px}
+  .cal-grid.week .cell-tasks{overflow:visible}
+  .cal-grid.week .pill{padding:8px 10px;font-size:13px}
+  .unsched-list .pill{max-width:100%}
 }
 @media (max-width:600px){
-  .top{gap:6px;padding:0 8px}
+  .topbar{gap:4px;padding:0 8px}
   .brand>div{display:none}
-  #view{padding:12px}
+  .tabs button{padding:0 6px;font-size:13px}
   .btn-create-label{display:none}
-  .cal-grid{grid-auto-rows:minmax(84px,1fr)}
-  .pill-key,.pill-ck,.pill .av{display:none}
-  .cal-dow div{padding:6px 2px;text-align:center}
+  #btn-create{padding:0 10px}
   .grid2{grid-template-columns:1fr}
   .back{padding:0}
-  .modal{border-radius:0;min-height:100%}
+  .modal,.modal.wide{border-radius:0;min-height:100%;max-width:none}
+  .d-head{border-radius:0}
   .d-head,.d-body{padding-left:16px;padding-right:16px}
+  .d-title{font-size:19px}
+  .d-row{grid-template-columns:92px 1fr;padding:6px 10px}
+  .m-head,.m-body,.m-foot{padding-left:16px;padding-right:16px}
+  .set-tabs{overflow-x:auto;padding:0 12px}
+  .set-tabs button{white-space:nowrap}
+  .kpi b{font-size:16px}
 }
 </style>
 </head>
 <body>
-<header class="top">
+<header class="topbar">
   <button class="icon-btn only-mobile" id="btn-side" title="Filtros" aria-label="Mostrar filtros">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
   </button>
@@ -320,6 +367,7 @@ h5{font-size:14px;margin:18px 0 8px;font-weight:600}
 </header>
 <div class="layout">
   <aside id="sidebar"></aside>
+  <div id="side-back"></div>
   <main id="view"></main>
 </div>
 <div id="modals"></div>
@@ -377,7 +425,11 @@ const ui = {
   search: '', fTypes: new Set(), fMembers: new Set(), fStatus: new Set(), hideDone: false,
   openId: null, actTab: 'comments', ckHideDone: false, sort: {key: 'end', dir: 1}, setTab: 'types',
 };
-try { Object.assign(ui, JSON.parse(localStorage.getItem(KEY + '.ui') || '{}'), {fTypes: new Set(), fMembers: new Set(), fStatus: new Set(), openId: null, cursor: todayIso()}); } catch (e) {}
+const isPhone = () => window.matchMedia('(max-width:700px)').matches;
+let storedUi = null;
+try { storedUi = localStorage.getItem(KEY + '.ui'); } catch (e) {}
+if (!storedUi && isPhone()) ui.calMode = 'week';
+try { Object.assign(ui, JSON.parse(storedUi || '{}'), {fTypes: new Set(), fMembers: new Set(), fStatus: new Set(), openId: null, cursor: todayIso()}); } catch (e) {}
 const saveUi = () => { try { localStorage.setItem(KEY + '.ui', JSON.stringify({view: ui.view, calMode: ui.calMode, hideDone: ui.hideDone, sort: ui.sort})); } catch (e) {} };
 
 function load() {
@@ -547,6 +599,7 @@ function renderSidebar() {
     `<div class="frow ${on ? 'on' : ''}" ${attr}="${esc(val)}">${sw}<span>${esc(label)}</span><span class="cnt">${n}</span></div>`;
   const anyFilter = ui.fTypes.size || ui.fMembers.size || ui.fStatus.size || ui.search || ui.hideDone;
   $('#sidebar').innerHTML = `
+    <div class="side-search"><input class="inp" id="side-search" type="search" placeholder="Buscar tareas" value="${esc(ui.search)}" autocomplete="off"></div>
     <div class="side-sec">
       <h4>Resumen</h4>
       <div class="stack">${STATUSES.map(s => `<div title="${s.name}: ${cnt(s.id)}" style="width:${all.length ? cnt(s.id) / all.length * 100 : 0}%;background:${s.id === 'todo' ? '#8590A2' : s.id === 'progress' ? '#1D7AFC' : s.id === 'review' ? '#E2B203' : '#22A06B'}"></div>`).join('')}</div>
@@ -581,6 +634,11 @@ $('#sidebar').addEventListener('click', e => {
     saveUi(); renderSidebar(); renderMain();
   }
 });
+$('#sidebar').addEventListener('input', debounce(e => {
+  if (e.target.id !== 'side-search') return;
+  ui.search = e.target.value; $('#search').value = ui.search; renderMain();
+}, 150));
+$('#side-back').onclick = () => document.body.classList.remove('side-open');
 $('#sidebar').addEventListener('change', e => {
   if (e.target.id === 'hide-done') { ui.hideDone = e.target.checked; saveUi(); renderSidebar(); renderMain(); }
 });
@@ -641,7 +699,7 @@ function renderCalendar(v) {
     const out = ui.calMode === 'month' && parse(day).getMonth() !== cur.getMonth();
     const cls = ['cell', out ? 'out' : '', day === T ? 'today' : '', dowMon(day) >= 5 ? 'wknd' : ''].join(' ');
     const shown = list.slice(0, limit);
-    const label = ui.calMode === 'week' ? `${DOW[dowMon(day)]} ${parse(day).getDate()}` : parse(day).getDate() === 1 ? `1 ${MONTHS[parse(day).getMonth()].slice(0, 3)}` : parse(day).getDate();
+    const label = ui.calMode === 'week' ? `${DOW[dowMon(day)]} ${parse(day).getDate()} ${MONTHS[parse(day).getMonth()].slice(0, 3)}` : parse(day).getDate() === 1 ? `1 ${MONTHS[parse(day).getMonth()].slice(0, 3)}` : parse(day).getDate();
     cells += `<div class="${cls}" data-drop="day" data-date="${day}" data-newday="${day}">
       <div class="cell-h"><span class="dnum" style="${ui.calMode === 'week' || String(label).length > 2 ? 'width:auto;padding:0 6px;border-radius:12px' : ''}">${label}</span><button class="cell-add" data-newday="${day}" title="Crear tarea este día">+</button></div>
       <div class="cell-tasks">${shown.map(t => pillHTML(t, day)).join('')}
@@ -737,6 +795,10 @@ view.addEventListener('click', e => {
   const wk = el.closest('[data-weekof]'); if (wk) { ui.calMode = 'week'; ui.cursor = wk.dataset.weekof; saveUi(); return renderMain(); }
   const srt = el.closest('[data-sort]');
   if (srt) { ui.sort = {key: srt.dataset.sort, dir: ui.sort.key === srt.dataset.sort ? -ui.sort.dir : 1}; saveUi(); return renderMain(); }
+  if (isPhone() && ui.calMode === 'month') {
+    const cell = el.closest('.cell');
+    if (cell) { ui.calMode = 'week'; ui.cursor = cell.dataset.date; saveUi(); renderMain(); return; }
+  }
   const op = el.closest('[data-open]'); if (op) return openDetail(op.dataset.open);
   const ns = el.closest('[data-newstatus]'); if (ns) return openCreate({status: ns.dataset.newstatus});
   const nd = el.closest('[data-newday]'); if (nd) return openCreate({start: nd.dataset.newday, end: nd.dataset.newday});
@@ -894,7 +956,7 @@ function renderDetail() {
         <div class="d-box">
           <div class="d-box-h">Detalles</div>
           <div class="d-row"><label>Responsable</label><select class="inp" data-f="assigneeId"><option value="">Sin asignar</option>${opts(S.members, t.assigneeId)}</select></div>
-          <div class="d-row top"><label>Tipo</label><div class="type-picker">${S.types.map(x => `<button type="button" data-type="${esc(x.id)}" class="${x.id === t.typeId ? 'on' : ''}" style="--c:${esc(x.color)}" title="Cambiar a ${esc(x.name)}">${typeChip(x)}</button>`).join('')}</div></div>
+          <div class="d-row full"><label>Tipo de tarea</label><div class="type-picker">${S.types.map(x => `<button type="button" data-type="${esc(x.id)}" class="${x.id === t.typeId ? 'on' : ''}" style="--c:${esc(x.color)}" title="Cambiar a ${esc(x.name)}">${typeChip(x)}</button>`).join('')}</div></div>
           <div class="d-row"><label>Prioridad</label><select class="inp" data-f="priority">${PRIORITIES.map(p => `<option value="${p.id}" ${p.id === t.priority ? 'selected' : ''}>${p.icon}  ${p.name}</option>`).join('')}</select></div>
           <div class="d-row"><label>Inicio</label><input class="inp" type="date" data-f="start" value="${esc(t.start || '')}"></div>
           <div class="d-row"><label>Vencimiento</label><input class="inp" type="date" data-f="end" value="${esc(t.end || '')}"></div>
@@ -1161,7 +1223,8 @@ function toast(msg, actLabel, act) {
 }
 
 /* ---------- globales ---------- */
-$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) { ui.view = b.dataset.view; saveUi(); renderMain(); } });
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) { ui.view = b.dataset.view; saveUi(); renderMain(); document.body.classList.remove('side-open'); } });
+window.matchMedia('(max-width:700px)').addEventListener('change', () => renderMain());
 $('#btn-create').onclick = () => openCreate();
 $('#btn-settings').onclick = () => openSettings();
 $('#btn-side').onclick = () => document.body.classList.toggle('side-open');
