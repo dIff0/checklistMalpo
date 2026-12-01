@@ -271,6 +271,24 @@ h5{font-size:14px;margin:18px 0 8px;font-weight:600}
 .toast{background:#172B4D;color:#fff;padding:10px 14px;border-radius:6px;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:12px;font-size:13px;animation:pop .15s}
 .toast button{background:none;border:0;color:#85B8FF;font-weight:600;padding:0}
 
+/* ---------- Sesión / sincronización ---------- */
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap;padding:0 6px}
+.sync[hidden]{display:none}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--subtle)}
+.sync.ok i{background:#22A06B}
+.sync.saving i{background:#E2B203}
+.sync.error{color:var(--danger)}
+.sync.error i{background:var(--danger)}
+#login{position:fixed;inset:0;z-index:200;background:linear-gradient(135deg,#E9F2FF,#F3F0FF);display:grid;place-items:center;padding:16px}
+#login[hidden]{display:none}
+.login-card{background:#fff;border-radius:12px;box-shadow:var(--shadow-lg);padding:32px 28px;width:100%;max-width:380px}
+.login-card .logo{width:44px;height:44px;font-size:16px;margin-bottom:14px}
+.login-card h1{margin:0 0 4px;font-size:22px}
+.login-card p{margin:0 0 20px;color:var(--muted);font-size:13px;line-height:1.5}
+.login-err{background:#FFECEB;color:var(--danger);border-radius:6px;padding:8px 10px;font-size:13px;margin-bottom:12px}
+.login-err:empty{display:none}
+.loading{padding:64px 16px;text-align:center;color:var(--muted);line-height:1.6}
+
 /* ---------- Responsive ---------- */
 #side-back{display:none}
 .side-search{display:none;margin-bottom:16px}
@@ -328,7 +346,7 @@ h5{font-size:14px;margin:18px 0 8px;font-weight:600}
   .topbar{gap:4px;padding:0 8px}
   .brand>div{display:none}
   .tabs button{padding:0 6px;font-size:13px}
-  .btn-create-label{display:none}
+  .btn-create-label,.sync span{display:none}
   #btn-create{padding:0 10px}
   .grid2{grid-template-columns:1fr}
   .back{padding:0}
@@ -361,6 +379,8 @@ h5{font-size:14px;margin:18px 0 8px;font-weight:600}
     <input id="search" placeholder="Buscar tareas   ( / )" autocomplete="off">
   </div>
   <button class="btn primary" id="btn-create" title="Crear tarea (C)"><span>+</span><span class="btn-create-label">Crear</span></button>
+  <span class="sync" id="sync" hidden><i></i><span></span></span>
+  <button class="icon-btn" id="btn-user" hidden title="Sesión"></button>
   <button class="icon-btn" id="btn-settings" title="Configuración" aria-label="Configuración">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
   </button>
@@ -371,15 +391,31 @@ h5{font-size:14px;margin:18px 0 8px;font-weight:600}
   <main id="view"></main>
 </div>
 <div id="modals"></div>
+<div id="login" hidden>
+  <form class="login-card" id="login-form" autocomplete="on">
+    <div class="logo">TI</div>
+    <h1>Calendario TI</h1>
+    <p>Ingresa con la cuenta que te creó el administrador del calendario.</p>
+    <div class="login-err" id="login-err"></div>
+    <div class="field"><label>Correo</label><input class="inp" type="email" name="email" autocomplete="username" required></div>
+    <div class="field"><label>Contraseña</label><input class="inp" type="password" name="password" autocomplete="current-password" required></div>
+    <button class="btn primary" type="submit" style="width:100%;justify-content:center;height:38px">Ingresar</button>
+  </form>
+</div>
 <div id="toasts"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0/dist/umd/supabase.min.js"></script>
 <script>
 'use strict';
 /* =====================================================================
    Calendario TI — gestor de tareas tipo Jira (archivo único, sin dependencias)
-   Los datos se guardan en el navegador (localStorage). Use Configuración →
-   Datos para exportar / importar un respaldo JSON y compartirlo con el equipo.
+   Con SUPABASE_URL configurado, las tareas se guardan en Supabase y se
+   comparten en tiempo real con todo el equipo (requiere iniciar sesión).
+   Sin él, funciona solo en este navegador (localStorage).
    ===================================================================== */
+const SUPABASE_URL = 'https://aovkfbmnenlfikgphnfg.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_uJinF15I3bHfX_hLmP3GwA_gCEtvAN0';   // clave pública (publishable)
+const REMOTE = !!SUPABASE_URL;
 const KEY = 'calendarioTI.v1';
 
 const STATUSES = [
@@ -432,10 +468,11 @@ if (!storedUi && isPhone()) ui.calMode = 'week';
 try { Object.assign(ui, JSON.parse(storedUi || '{}'), {fTypes: new Set(), fMembers: new Set(), fStatus: new Set(), openId: null, cursor: todayIso()}); } catch (e) {}
 const saveUi = () => { try { localStorage.setItem(KEY + '.ui', JSON.stringify({view: ui.view, calMode: ui.calMode, hideDone: ui.hideDone, sort: ui.sort})); } catch (e) {} };
 
+let hadLocalData = false;
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) { const s = JSON.parse(raw); if (s && Array.isArray(s.tasks)) return normalize(s); }
+    if (raw) { const s = JSON.parse(raw); if (s && Array.isArray(s.tasks)) { hadLocalData = true; return normalize(s); } }
   } catch (e) { console.warn(e); }
   return seed();
 }
@@ -443,13 +480,198 @@ function normalize(s) {
   s.project = s.project || 'Informática'; s.prefix = s.prefix || 'TI';
   s.types = s.types || []; s.members = s.members || []; s.templates = s.templates || [];
   s.seq = s.seq || (s.tasks.length + 1);
+  s.tasks = s.tasks || [];
   s.tasks.forEach(t => { t.checklist = t.checklist || []; t.comments = t.comments || []; t.history = t.history || []; t.labels = t.labels || []; t.desc = t.desc || ''; });
   return s;
 }
 let saveFailed = false;
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); saveFailed = false; }
-  catch (e) { if (!saveFailed) toast('No se pudo guardar en este navegador. Exporte un respaldo desde Configuración → Datos.'); saveFailed = true; }
+  catch (e) { if (!saveFailed && !REMOTE) toast('No se pudo guardar en este navegador. Exporte un respaldo desde Configuración → Datos.'); saveFailed = true; }
+  if (REMOTE && Sync.ready) scheduleFlush();
+}
+
+/* ---------- sincronización con Supabase ---------- */
+const Sync = {sb: null, user: null, ready: false, tasks: new Map(), config: '', timer: null, busy: false, again: false};
+// JSON con claves ordenadas: jsonb de Postgres reordena las claves y así se pueden comparar
+const stable = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v);
+const configOf = s => ({project: s.project, prefix: s.prefix, types: s.types, members: s.members, templates: s.templates});
+const maxKeyNum = () => S.tasks.reduce((m, t) => Math.max(m, keyNum(t)), 0);
+
+function setSync(state, msg) {
+  const el = $('#sync'); if (!el) return;
+  el.hidden = !REMOTE;
+  el.className = 'sync ' + state;
+  const txt = {ok: 'Guardado', saving: 'Guardando…', error: 'Sin conexión', loading: 'Cargando…'}[state] || '';
+  $('span', el).textContent = txt;
+  el.title = msg || (state === 'ok' ? 'Todos los cambios están guardados en la nube' : txt);
+}
+function scheduleFlush() { clearTimeout(Sync.timer); setSync('saving'); Sync.timer = setTimeout(flush, 400); }
+async function flush() {
+  if (Sync.busy) { Sync.again = true; return; }
+  Sync.busy = true;
+  try {
+    const ups = [], ids = new Set();
+    for (const t of S.tasks) { ids.add(t.id); const j = stable(t); if (Sync.tasks.get(t.id) !== j) ups.push({t, j}); }
+    const dels = [...Sync.tasks.keys()].filter(id => !ids.has(id));
+    const cj = stable(configOf(S));
+    const now = new Date().toISOString();
+    if (ups.length) {
+      const {error} = await Sync.sb.from('tareas').upsert(ups.map(x => ({id: x.t.id, data: JSON.parse(x.j), updated_at: now})));
+      if (error) throw error;
+      ups.forEach(x => Sync.tasks.set(x.t.id, x.j));
+    }
+    if (dels.length) {
+      const {error} = await Sync.sb.from('tareas').delete().in('id', dels);
+      if (error) throw error;
+      dels.forEach(id => Sync.tasks.delete(id));
+    }
+    if (cj !== Sync.config) {
+      const {error} = await Sync.sb.from('config').upsert({id: 1, data: JSON.parse(cj), updated_at: now});
+      if (error) throw error;
+      Sync.config = cj;
+    }
+    setSync('ok');
+  } catch (e) {
+    console.error(e);
+    setSync('error', 'No se pudo guardar: ' + (e.message || e) + '. Se reintentará automáticamente.');
+    clearTimeout(Sync.timer); Sync.timer = setTimeout(flush, 5000);
+  } finally {
+    Sync.busy = false;
+    if (Sync.again) { Sync.again = false; flush(); }
+  }
+}
+async function fetchAllTasks() {
+  const out = [];
+  for (let from = 0; ; from += 1000) {
+    const {data, error} = await Sync.sb.from('tareas').select('id,data').order('id').range(from, from + 999);
+    if (error) throw error;
+    out.push(...data);
+    if (data.length < 1000) return out;
+  }
+}
+async function fixSequence() {
+  const {error} = await Sync.sb.rpc('fijar_secuencia', {n: maxKeyNum()});
+  if (error) console.error(error);
+}
+const rerenderRemote = debounce(() => {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  renderMain(); renderSidebar();
+  const a = document.activeElement, det = $('#detail');
+  const editing = det && det.contains(a) && /TEXTAREA|INPUT/.test(a.tagName) && a.type !== 'checkbox';
+  if (!editing) renderDetail();
+}, 120);
+function applyRemoteTask(p) {
+  if (p.eventType === 'DELETE') {
+    const id = p.old && p.old.id; if (!id) return;
+    Sync.tasks.delete(id);
+    if (!byId(id)) return;
+    S.tasks = S.tasks.filter(t => t.id !== id);
+  } else {
+    const t = p.new.data, j = stable(t);
+    if (Sync.tasks.get(t.id) === j) return;                        // eco de un cambio propio
+    const local = byId(t.id);
+    if (local && stable(local) !== Sync.tasks.get(t.id)) return;   // cambios locales aún sin subir: se mantienen
+    normalize({tasks: [t]});
+    Sync.tasks.set(t.id, stable(t));
+    if (local) S.tasks[S.tasks.indexOf(local)] = t; else S.tasks.push(t);
+  }
+  rerenderRemote();
+}
+function applyRemoteConfig(p) {
+  if (!p.new || !p.new.data) return;
+  const j = stable(p.new.data);
+  if (j === Sync.config || stable(configOf(S)) !== Sync.config) return;
+  Object.assign(S, p.new.data); normalize(S); Sync.config = stable(configOf(S));
+  pickMe(); rerenderRemote();
+}
+function pickMe() {
+  const email = (Sync.user && Sync.user.email || '').toLowerCase();
+  const byMail = S.members.find(m => (m.email || '').toLowerCase() === email);
+  let saved = null; try { saved = localStorage.getItem(KEY + '.me'); } catch (e) {}
+  S.me = byMail ? byMail.id : memberOf(saved) ? saved : (S.members[0] || {}).id;
+  const u = $('#btn-user');
+  u.hidden = false;
+  u.innerHTML = byMail ? avatar(byMail.id) : `<span class="av" style="background:#44546F">${esc(initials(email.split('@')[0].replace(/[._-]/g, ' ')))}</span>`;
+  u.title = `Sesión: ${email} · clic para cerrar sesión`;
+}
+
+async function startRemote() {
+  $('#view').innerHTML = '<div class="loading">Conectando…</div>';
+  setSync('loading');
+  if (!window.supabase) { $('#view').innerHTML = '<div class="loading">No se pudo cargar la conexión con la base de datos.<br>Revisa tu conexión a internet y recarga la página.</div>'; setSync('error'); return; }
+  Sync.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  Sync.sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') location.reload(); });
+  const {data: {session}} = await Sync.sb.auth.getSession();
+  if (session) await onLogin(session.user); else showLogin();
+}
+function showLogin(msg) {
+  $('#login').hidden = false;
+  $('#login-err').textContent = msg || '';
+  setTimeout(() => $('#login-form').email.focus(), 0);
+}
+$('#login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, btn = $('button', f);
+  btn.disabled = true; btn.textContent = 'Ingresando…'; $('#login-err').textContent = '';
+  let res;
+  try { res = await Sync.sb.auth.signInWithPassword({email: f.email.value.trim(), password: f.password.value}); }
+  catch (er) { res = {error: er}; }
+  btn.disabled = false; btn.textContent = 'Ingresar';
+  if (res.error) { $('#login-err').textContent = /invalid/i.test(res.error.message) ? 'Correo o contraseña incorrectos.' : /fetch|network/i.test(res.error.message) ? 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.' : 'No se pudo iniciar sesión: ' + res.error.message; return; }
+  f.password.value = '';
+  await onLogin(res.data.user);
+});
+$('#btn-user').onclick = async () => {
+  if (!confirm(`Sesión iniciada como ${Sync.user.email}.\n\n¿Cerrar sesión?`)) return;
+  await Sync.sb.auth.signOut();
+};
+
+async function onLogin(user) {
+  Sync.user = user;
+  $('#login').hidden = true;
+  $('#view').innerHTML = '<div class="loading">Cargando tareas…</div>';
+  try {
+    const [rows, cfgRes] = await Promise.all([fetchAllTasks(), Sync.sb.from('config').select('data').eq('id', 1).maybeSingle()]);
+    if (cfgRes.error) throw cfgRes.error;
+    if (!cfgRes.data) {
+      // Base de datos vacía: es la primera vez que alguien entra
+      const n = S.tasks.length;
+      const upload = rows.length === 0 && hadLocalData && n > 0 &&
+        confirm(`La base de datos compartida está vacía.\n\n¿Subir las ${n} tareas guardadas en este navegador para que todo el equipo las vea?\n\n(Cancelar = empezar con el calendario vacío)`);
+      if (!upload) { const base = seed(); base.tasks = rows.map(r => r.data); S = normalize(base); }
+      Sync.tasks = new Map(rows.map(r => [r.id, stable(r.data)]));
+      Sync.config = '';
+      Sync.ready = true;
+      await flush();
+      await fixSequence();
+    } else {
+      S = normalize({...cfgRes.data.data, tasks: rows.map(r => r.data)});
+      Sync.tasks = new Map(S.tasks.map(t => [t.id, stable(t)]));
+      Sync.config = stable(configOf(S));
+      Sync.ready = true;
+    }
+    pickMe();
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+    Sync.sb.channel('calendario-ti')
+      .on('postgres_changes', {event: '*', schema: 'public', table: 'tareas'}, applyRemoteTask)
+      .on('postgres_changes', {event: '*', schema: 'public', table: 'config'}, applyRemoteConfig)
+      .subscribe(st => {
+        if (st === 'SUBSCRIBED') setSync('ok');
+        else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') setSync('error', 'Sin conexión en tiempo real. Recarga la página para ver los últimos cambios.');
+      });
+    setSync('ok');
+    appReady = true;
+    renderSidebar(); renderMain();
+  } catch (e) {
+    console.error(e);
+    const msg = e.message || String(e);
+    const denied = /permission|policy|42501|JWT|acceso/i.test(msg);
+    $('#view').innerHTML = `<div class="loading">${denied ? 'Tu cuenta no tiene acceso a este calendario.' : 'No se pudieron cargar las tareas.'}<br><small>${esc(msg)}</small><br><br><button class="btn" data-retry>Reintentar</button> <button class="btn" data-logout>Cerrar sesión</button></div>`;
+    $('[data-retry]').onclick = () => location.reload();
+    $('[data-logout]').onclick = () => Sync.sb.auth.signOut();
+    setSync('error', msg);
+  }
 }
 
 function seed() {
@@ -557,10 +779,16 @@ function moveTask(t, fromDay, toDay) {
 }
 const rangeText = t => { const s = startOf(t), e = endOf(t); if (!s) return 'sin fecha'; return s === e ? fmtDate(s) : `${fmtShort(s)} → ${fmtDate(e)}`; };
 
-function createTask(data) {
+async function createTask(data) {
+  let num;
+  if (REMOTE) {
+    const {data: n, error} = await Sync.sb.rpc('nueva_clave');
+    if (error) { toast('No se pudo crear la tarea: ' + error.message); return null; }
+    num = n;
+  } else num = S.seq++;
   const now = Date.now();
   const t = {
-    id: uid(), key: `${S.prefix}-${S.seq++}`, title: data.title.trim(), desc: data.desc || '',
+    id: uid(), key: `${S.prefix}-${num}`, title: data.title.trim(), desc: data.desc || '',
     typeId: data.typeId, status: data.status || 'todo', priority: data.priority || 'medium',
     assigneeId: data.assigneeId || null, start: data.start || null, end: data.end || data.start || null,
     labels: data.labels || [], checklist: (data.items || []).map(text => ({id: uid(), text, done: false})),
@@ -876,12 +1104,15 @@ function openCreate(preset = {}) {
     typeId = b.dataset.type; $$('#c-types button', m).forEach(x => x.classList.toggle('on', x === b));
   });
   m.addEventListener('click', e => { if (e.target.closest('[data-x]')) m._close(); });
-  form.addEventListener('submit', e => {
+  form.addEventListener('submit', async e => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(form));
     if (!f.title.trim()) return;
     const tpl = S.templates.find(x => x.id === f.tpl);
-    const t = createTask({...f, typeId, items: tpl ? tpl.items : [], labels: splitLabels(f.labels)});
+    const sub = $('button[type=submit]', form); sub.disabled = true;
+    const t = await createTask({...f, typeId, items: tpl ? tpl.items : [], labels: splitLabels(f.labels)});
+    sub.disabled = false;
+    if (!t) return;
     m._close();
     toast(`${t.key} creada`, 'Ver', () => openDetail(t.id));
   });
@@ -1051,8 +1282,9 @@ function bindDetail(m) {
         if (!confirm(`¿Eliminar ${t.key} «${t.title}»? Esta acción no se puede deshacer.`)) return;
         S.tasks = S.tasks.filter(x => x.id !== t.id); m.remove(); ui.openId = null; commit(null); toast(`${t.key} eliminada`); return;
       case 'dup': {
-        const c = createTask({...t, title: t.title + ' (copia)', status: 'todo', items: t.checklist.map(x => x.text), labels: [...t.labels]});
-        toast(`${c.key} creada como copia`); return openDetail(c.id);
+        createTask({...t, title: t.title + ' (copia)', status: 'todo', items: t.checklist.map(x => x.text), labels: [...t.labels]})
+          .then(c => { if (c) { toast(`${c.key} creada como copia`); openDetail(c.id); } });
+        return;
       }
     }
   });
@@ -1089,8 +1321,8 @@ function openSettings() {
       ${S.types.map(ty => `<div class="set-row"><input type="color" class="color-in" data-tcolor="${esc(ty.id)}" value="${esc(ty.color)}"><input class="inp" data-tname="${esc(ty.id)}" value="${esc(ty.name)}" maxlength="40"><span class="hint" style="width:80px;text-align:right">${usedT(ty.id)} tareas</span><button class="icon-btn" data-tdel="${esc(ty.id)}" title="Eliminar tipo">🗑</button></div>`).join('')}
       <button class="btn" data-add="type">+ Añadir tipo</button>`;
     else if (ui.setTab === 'members') body = `
-      <div class="note">Integrantes del equipo de informática a quienes se pueden asignar tareas.</div>
-      ${S.members.map(mb => `<div class="set-row"><input type="color" class="color-in" data-mcolor="${esc(mb.id)}" value="${esc(mb.color)}">${avatar(mb.id)}<input class="inp" data-mname="${esc(mb.id)}" value="${esc(mb.name)}" maxlength="50"><span class="hint" style="width:80px;text-align:right">${usedM(mb.id)} tareas</span><button class="icon-btn" data-mdel="${esc(mb.id)}" title="Eliminar integrante">🗑</button></div>`).join('')}
+      <div class="note">Integrantes del equipo de informática a quienes se pueden asignar tareas.${REMOTE ? ' Si anotas su correo, al iniciar sesión el calendario lo reconoce automáticamente como autor de sus comentarios y cambios.' : ''}</div>
+      ${S.members.map(mb => `<div class="set-row"><input type="color" class="color-in" data-mcolor="${esc(mb.id)}" value="${esc(mb.color)}">${avatar(mb.id)}<input class="inp" data-mname="${esc(mb.id)}" value="${esc(mb.name)}" maxlength="50"><input class="inp" type="email" data-memail="${esc(mb.id)}" value="${esc(mb.email || '')}" placeholder="correo (opcional)" maxlength="120"><span class="hint" style="width:80px;text-align:right">${usedM(mb.id)} tareas</span><button class="icon-btn" data-mdel="${esc(mb.id)}" title="Eliminar integrante">🗑</button></div>`).join('')}
       <button class="btn" data-add="member">+ Añadir integrante</button>
       <div class="field" style="margin-top:20px;max-width:320px"><label>¿Quién eres tú? (autor de comentarios e historial)</label><select class="inp" data-me>${S.members.map(mb => `<option value="${esc(mb.id)}" ${mb.id === S.me ? 'selected' : ''}>${esc(mb.name)}</option>`).join('')}</select></div>`;
     else if (ui.setTab === 'templates') body = `
@@ -1102,7 +1334,7 @@ function openSettings() {
         <div class="field"><label>Nombre del proyecto</label><input class="inp" data-proj value="${esc(S.project)}" maxlength="60"></div>
         <div class="field"><label>Prefijo de las claves (ej. TI-12)</label><input class="inp" data-prefix value="${esc(S.prefix)}" maxlength="6" style="text-transform:uppercase"></div>
       </div>
-      <div class="note">Los datos se guardan <b>en este navegador</b>. Para compartir el avance con el equipo o pasarlo a otro computador, exporta un respaldo y que el resto lo importe. Recomendado: guardarlo en una carpeta compartida de OneDrive / SharePoint.</div>
+      <div class="note">${REMOTE ? 'Los datos se guardan <b>en la nube (Supabase)</b> y se comparten en tiempo real con todo el equipo. Exporta un respaldo de vez en cuando por seguridad.' : 'Los datos se guardan <b>en este navegador</b>. Para compartir el avance con el equipo o pasarlo a otro computador, exporta un respaldo y que el resto lo importe.'}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn primary" data-data="export">⬇ Exportar respaldo (.json)</button>
         <label class="btn">⬆ Importar respaldo<input type="file" accept=".json,application/json" data-import hidden></label>
@@ -1156,8 +1388,8 @@ function openSettings() {
       const k = dd.dataset.data;
       if (k === 'export') download(`calendario-ti-${todayIso()}.json`, JSON.stringify(S, null, 2), 'application/json');
       if (k === 'csv') exportCsv();
-      if (k === 'demo' && confirm('Esto reemplaza TODOS los datos actuales por los de ejemplo. ¿Continuar?')) { S = seed(); save(); toast('Datos de ejemplo restablecidos'); render(); }
-      if (k === 'wipe' && confirm('Esto elimina TODAS las tareas (se conservan tipos, equipo y plantillas). ¿Continuar?')) { S.tasks = []; S.seq = 1; save(); toast('Tareas eliminadas'); render(); }
+      if (k === 'demo' && confirm('Esto reemplaza TODOS los datos actuales por los de ejemplo. ¿Continuar?')) { const me = S.me; S = seed(); if (REMOTE) S.me = me; save(); if (REMOTE) fixSequence(); toast('Datos de ejemplo restablecidos'); render(); }
+      if (k === 'wipe' && confirm('Esto elimina TODAS las tareas (se conservan tipos, equipo y plantillas). ¿Continuar?')) { S.tasks = []; S.seq = 1; save(); if (REMOTE) fixSequence(); toast('Tareas eliminadas'); render(); }
     }
   });
   const onEdit = e => {
@@ -1167,11 +1399,12 @@ function openSettings() {
     else if (d.tname) find(S.types, d.tname).name = el.value.trim() || 'Sin nombre';
     else if (d.mcolor) { find(S.members, d.mcolor).color = el.value; if (e.type === 'change') render(); }
     else if (d.mname) find(S.members, d.mname).name = el.value.trim() || 'Sin nombre';
+    else if (d.memail) { find(S.members, d.memail).email = el.value.trim().toLowerCase(); if (REMOTE && e.type === 'change') pickMe(); }
     else if (d.tpname) find(S.templates, d.tpname).name = el.value.trim() || 'Sin nombre';
     else if (d.tpitems) find(S.templates, d.tpitems).items = el.value.split('\n').map(x => x.trim()).filter(Boolean);
     else if ('proj' in d) S.project = el.value.trim() || 'Informática';
     else if ('prefix' in d) { const p = el.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''); if (p) S.prefix = p; }
-    else if ('me' in d) S.me = el.value;
+    else if ('me' in d) { S.me = el.value; try { localStorage.setItem(KEY + '.me', el.value); } catch (er) {} }
     else return;
     save(); renderMain(); renderSidebar();
   };
@@ -1204,8 +1437,8 @@ function importFile(file, after) {
     try {
       const data = JSON.parse(r.result);
       if (!data || !Array.isArray(data.tasks) || !Array.isArray(data.types)) throw new Error('formato');
-      if (!confirm(`El respaldo contiene ${data.tasks.length} tareas. Reemplazará los datos actuales de este navegador. ¿Continuar?`)) return;
-      S = normalize(data); save(); ui.fTypes.clear(); ui.fMembers.clear(); ui.fStatus.clear();
+      if (!confirm(`El respaldo contiene ${data.tasks.length} tareas. Reemplazará ${REMOTE ? 'TODAS las tareas compartidas del equipo' : 'los datos actuales de este navegador'}. ¿Continuar?`)) return;
+      const me = S.me; S = normalize(data); if (REMOTE) S.me = me; save(); if (REMOTE) fixSequence(); ui.fTypes.clear(); ui.fMembers.clear(); ui.fStatus.clear();
       toast('Respaldo importado'); after && after(); renderMain(); renderSidebar();
     } catch (e) { alert('El archivo no es un respaldo válido del Calendario TI.'); }
   };
@@ -1230,6 +1463,7 @@ $('#btn-settings').onclick = () => openSettings();
 $('#btn-side').onclick = () => document.body.classList.toggle('side-open');
 $('#search').addEventListener('input', debounce(e => { ui.search = e.target.value; renderMain(); renderSidebar(); }, 150));
 document.addEventListener('keydown', e => {
+  if (!appReady) return;
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   if (e.key === 'Escape') {
     if (typing && document.activeElement.blur) { document.activeElement.blur(); if (!topModal()) return; }
@@ -1244,10 +1478,10 @@ document.addEventListener('keydown', e => {
   else if (e.key === '3') { ui.view = 'list'; saveUi(); renderMain(); }
 });
 // otra pestaña modificó los datos
-window.addEventListener('storage', e => { if (e.key === KEY && e.newValue) { try { S = normalize(JSON.parse(e.newValue)); renderMain(); renderSidebar(); renderDetail(); } catch (er) {} } });
+window.addEventListener('storage', e => { if (!REMOTE && e.key === KEY && e.newValue) { try { S = normalize(JSON.parse(e.newValue)); renderMain(); renderSidebar(); renderDetail(); } catch (er) {} } });
 
-renderSidebar();
-renderMain();
+let appReady = !REMOTE;
+if (REMOTE) startRemote(); else { renderSidebar(); renderMain(); }
 </script>
 </body>
 </html>
